@@ -1,0 +1,2931 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060913" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>MKT WORLD - MOVE TO EARN ADVENTURE</title>
+
+  <!-- Google Fonts: Noto Sans JP & Orbitron & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Compiled CSS: no runtime CDN needed -->
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="MKT WORLD">
+  <script src="./pwa.js" defer></script>
+
+  <!-- Leaflet CSS & JS for Real GPS Mapping -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" media="print" onload="this.media='all'" />
+  <script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #03050a;
+      color: #f8fafc;
+      font-family: 'Noto Sans JP', 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Ambient Desktop Background */
+    .ambient-bg {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, #090e1d 0%, #03050a 100%);
+    }
+
+    /* App Shell Container */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #070b18 0%, #0b1224 55%, #060913 100%);
+      position: relative;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.9), 0 0 1px 1px rgba(56, 189, 248, 0.15);
+      padding-top: var(--safe-top);
+      padding-bottom: calc(84px + var(--safe-bottom));
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-card-emerald {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(15, 23, 42, 0.8));
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.12);
+    }
+
+    .glass-card-gold {
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.15), rgba(15, 23, 42, 0.85));
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.12);
+    }
+
+    /* 3D Rotating Coin Animation */
+    @keyframes coinSpin {
+      0% { transform: rotateY(0deg); }
+      50% { transform: rotateY(180deg); }
+      100% { transform: rotateY(360deg); }
+    }
+    .coin-spin-slow {
+      animation: coinSpin 6s linear infinite;
+      transform-style: preserve-3d;
+    }
+
+    /* Character Idle & Reaction Animations */
+    @keyframes chibiFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.02); }
+    }
+    .chibi-idle {
+      animation: chibiFloat 3.2s ease-in-out infinite;
+    }
+
+    @keyframes chibiJump {
+      0% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-22px) scale(1.08, 0.94); }
+      60% { transform: translateY(2px) scale(0.95, 1.05); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .chibi-jump {
+      animation: chibiJump 0.55s cubic-bezier(0.28, 0.84, 0.42, 1);
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.15); opacity: 0; }
+      100% { transform: scale(1.15); opacity: 0; }
+    }
+    .pulse-ring {
+      animation: pulseRing 2.2s infinite;
+    }
+
+    /* Reduced Motion Support */
+    .reduced-motion .coin-spin-slow,
+    .reduced-motion .chibi-idle,
+    .reduced-motion .pulse-ring {
+      animation: none !important;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(6, 9, 19, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.3);
+      border-radius: 9999px;
+    }
+
+    /* Leaflet Dark Map Tweaks */
+    .leaflet-container {
+      background: #070d19 !important;
+      font-family: 'Noto Sans JP', sans-serif !important;
+    }
+    .leaflet-control-attribution {
+      background: rgba(6, 9, 19, 0.75) !important;
+      color: #94a3b8 !important;
+      font-size: 9px !important;
+      border-top-left-radius: 6px;
+    }
+    .leaflet-control-attribution a {
+      color: #38bdf8 !important;
+    }
+
+    /* Rarity Glows */
+    .rarity-Common { border-color: rgba(148, 163, 184, 0.45); box-shadow: 0 0 12px rgba(148, 163, 184, 0.15); }
+    .rarity-Uncommon { border-color: rgba(52, 211, 153, 0.55); box-shadow: 0 0 14px rgba(16, 185, 129, 0.22); }
+    .rarity-Rare { border-color: rgba(56, 189, 248, 0.65); box-shadow: 0 0 16px rgba(56, 189, 248, 0.28); }
+    .rarity-SuperRare { border-color: rgba(168, 85, 247, 0.7); box-shadow: 0 0 18px rgba(168, 85, 247, 0.3); }
+    .rarity-Epic { border-color: rgba(236, 72, 153, 0.75); box-shadow: 0 0 20px rgba(236, 72, 153, 0.35); }
+    .rarity-Legendary { border-color: rgba(251, 191, 36, 0.85); box-shadow: 0 0 24px rgba(251, 191, 36, 0.4); }
+    .rarity-Mythic { border-color: rgba(244, 63, 94, 0.9); box-shadow: 0 0 26px rgba(244, 63, 94, 0.45); }
+    .rarity-Genesis { border-color: rgba(45, 212, 191, 0.95); box-shadow: 0 0 28px rgba(45, 212, 191, 0.55); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      padding-bottom: var(--safe-bottom);
+      background: rgba(7, 11, 24, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(56, 189, 248, 0.2);
+      z-index: 40;
+    }
+
+    /* Particle Burst */
+    @keyframes floatUpFade {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-48px) scale(1.25); opacity: 0; }
+    }
+    .particle-pop {
+      position: absolute;
+      pointer-events: none;
+      animation: floatUpFade 0.9s ease-out forwards;
+    }
+    .hidden { display: none !important; }
+    #app:not(.app-ready) { visibility: hidden; }
+    #pwa-loading { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; background: #060913; color: #a7f3d0; font: 700 18px sans-serif; z-index: 60; }
+    #map-unavailable { position:absolute; inset:0; display:grid; place-content:center; padding: 36px 20px; text-align:center; color:#94a3b8; font-size:12px; }
+    .pwa-install { background:#0b2c32; color:#a7f3d0; border:1px solid #10b98180; padding:10px; border-radius:12px; font-size:12px; font-weight:bold; width:100%; }
+    @media (prefers-reduced-motion: reduce) { .coin-spin-slow, .chibi-idle, .pulse-ring { animation:none !important; } }
+  </style>
+</head>
+<body class="ambient-bg">
+  <div id="pwa-loading" role="status">MKT WORLD<br><small>データを読み込み中…</small></div>
+
+  <!-- App Container -->
+  <div id="app" class="app-shell">
+
+    <!-- Top Currency & Status Header -->
+    <header class="sticky top-0 z-30 px-3.5 py-2.5 bg-[#060913]/85 backdrop-blur-xl border-b border-slate-800/70 flex items-center justify-between gap-2">
+      <!-- Profile & Level Pill -->
+      <button onclick="switchTab('menu', 'profile')" class="flex items-center gap-2 bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/70 rounded-full pr-3 pl-1 py-1 transition active:scale-95">
+        <div id="header-avatar" class="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-500 to-sky-400 p-0.5 flex items-center justify-center shadow-md">
+          <!-- Injected SVG -->
+        </div>
+        <div class="text-left leading-tight">
+          <div class="flex items-center gap-1">
+            <span id="header-name" class="text-xs font-bold text-white truncate max-w-[78px]">Adventurer</span>
+            <span id="header-rank" class="text-[9px] font-display font-black px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">F</span>
+          </div>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="header-lv" class="text-[10px] font-display font-bold text-emerald-400">Lv.1</span>
+            <div class="w-12 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="header-xp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-500" style="width: 15%"></div>
+            </div>
+          </div>
+        </div>
+      </button>
+
+      <!-- Currencies: MKT & MKW -->
+      <div class="flex items-center gap-1.5">
+        <!-- MKT Coin -->
+        <button onclick="showCurrencyInfo('MKT')" class="flex items-center gap-1.5 bg-gradient-to-r from-amber-950/80 to-slate-900/90 border border-amber-500/40 rounded-full px-2.5 py-1 shadow-inner active:scale-95 transition">
+          <div class="w-4 h-4 coin-spin-slow" id="icon-mkt-small"></div>
+          <span id="header-mkt" class="text-xs font-display font-bold text-amber-300">0.00</span>
+        </button>
+
+        <!-- MKW Coin -->
+        <button onclick="showCurrencyInfo('MKW')" class="flex items-center gap-1.5 bg-gradient-to-r from-sky-950/80 to-slate-900/90 border border-sky-400/40 rounded-full px-2.5 py-1 shadow-inner active:scale-95 transition">
+          <div class="w-4 h-4 coin-spin-slow" id="icon-mkw-small"></div>
+          <span id="header-mkw" class="text-xs font-display font-bold text-sky-200">0.00</span>
+        </button>
+
+        <!-- Sound Quick Toggle -->
+        <button id="btn-sound-toggle" onclick="toggleSound()" aria-label="サウンド切替" class="w-8 h-8 rounded-full bg-slate-900/90 border border-slate-700/70 flex items-center justify-center text-slate-300 hover:text-emerald-400 active:scale-90 transition">
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Auto-Save & Mode Banner Strip -->
+    <div class="px-3.5 py-1.5 bg-slate-950/80 border-b border-slate-800/50 flex items-center justify-between text-[10px]">
+      <div class="flex items-center gap-1.5 text-slate-400">
+        <span id="save-indicator-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        <span id="save-indicator-text">IndexedDB 自動セーブ保護中</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300/90 border border-amber-500/20 font-medium">模擬通貨モード (Phase 1)</span>
+      </div>
+    </div>
+
+    <div id="pwa-install-banner" class="hidden px-3.5 pt-2"><button type="button" class="pwa-install" onclick="installMktApp()">📲 MKT WORLD をインストール</button></div>
+    <!-- MAIN CONTENT VIEWS -->
+    <main id="main-content" class="px-3.5 pt-3 pb-4 space-y-3.5">
+
+      <!-- ==================== 1. HOME TAB ==================== -->
+      <section id="tab-home" class="space-y-3.5">
+
+        <!-- Event & Notice Ticker -->
+        <div class="glass-card rounded-2xl p-2.5 flex items-center justify-between gap-2 border-emerald-500/25">
+          <div class="flex items-center gap-2 overflow-hidden">
+            <span class="shrink-0 px-2 py-0.5 text-[10px] font-bold rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950">SEASON 1</span>
+            <p id="event-ticker-text" class="text-xs text-slate-200 truncate font-medium">桜フェスティバル開催中！歩行MKW報酬 +10% ボーナス！</p>
+          </div>
+          <button onclick="openModal('modal-notices')" class="shrink-0 text-[11px] text-sky-400 font-bold px-2 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 transition">
+            お知らせ
+          </button>
+        </div>
+
+        <!-- Energy Bar & Recovery Countdown Card -->
+        <div class="glass-card-emerald rounded-2xl p-3.5 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">⚡</span>
+              <span class="text-xs font-bold tracking-wider text-emerald-300 uppercase">ENERGY / エナジー</span>
+            </div>
+            <div class="text-right">
+              <span id="home-energy-val" class="font-display font-black text-base text-white">5.0</span>
+              <span class="text-xs text-slate-400 font-display">/ <span id="home-energy-max">5.0</span></span>
+            </div>
+          </div>
+          <!-- Energy Segments -->
+          <div class="w-full h-3 bg-slate-950/90 rounded-full p-0.5 border border-emerald-500/30 overflow-hidden">
+            <div id="home-energy-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-400 transition-all duration-500" style="width: 100%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-2 text-[11px] text-slate-300">
+            <span>次回25%回復まで: <strong id="home-energy-timer" class="font-display text-emerald-300">--:--:--</strong></span>
+            <span class="text-slate-400">1分運動 = 0.2消費</span>
+          </div>
+        </div>
+
+        <!-- Interactive Chibi Character & Companion Stage -->
+        <div class="glass-card rounded-3xl p-4 relative overflow-hidden border-sky-400/25">
+          <!-- Background Magic Circle & Zone Name -->
+          <div class="flex items-center justify-between relative z-10">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-900/90 border border-sky-400/30 text-[11px] text-sky-300 font-bold">
+                <span>🗺️</span>
+                <span id="home-current-zone">はじまりの草原</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">連続活動: <strong id="home-streak" class="text-amber-300 font-display">1日</strong> <span id="home-rest-badge" class="hidden text-[10px] bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 rounded">休息日保護有効</span></p>
+            </div>
+
+            <!-- Login Bonus Button -->
+            <button id="btn-login-bonus" onclick="claimDailyLoginBonus()" class="relative px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/25 active:scale-95 transition flex items-center gap-1">
+              <span>🎁</span>
+              <span id="login-bonus-label">ログイン報酬</span>
+            </button>
+          </div>
+
+          <!-- Center Stage: Mascot + Pet -->
+          <div id="character-stage" onclick="interactWithCharacter(event)" class="relative h-48 my-1 flex items-center justify-center cursor-pointer">
+            <!-- Ambient Glowing Ring -->
+            <div class="absolute w-36 h-36 rounded-full bg-gradient-to-tr from-emerald-500/20 via-sky-500/20 to-amber-400/10 blur-xl"></div>
+            <div class="absolute w-32 h-32 rounded-full border border-emerald-400/25 pulse-ring"></div>
+
+            <!-- Speech Bubble -->
+            <div id="chibi-speech" class="absolute -top-1 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-emerald-400/50 text-white text-xs font-bold px-3.5 py-1.5 rounded-2xl shadow-xl whitespace-nowrap z-20 transition-all duration-300">
+              今日も一緒に冒険しよう！✨
+            </div>
+
+            <!-- Chibi Adventurer SVG -->
+            <div id="chibi-avatar-container" class="w-36 h-36 chibi-idle z-10 drop-shadow-[0_12px_18px_rgba(16,185,129,0.3)]">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Equipped Companion Pet Mini Stage -->
+            <div onclick="event.stopPropagation(); switchTab('inventory', 'pets')" class="absolute bottom-1 right-2 bg-slate-900/90 border border-purple-400/40 rounded-2xl p-1.5 flex items-center gap-1.5 shadow-lg active:scale-95 transition">
+              <div id="home-pet-svg" class="w-9 h-9"></div>
+              <div class="pr-1">
+                <div id="home-pet-name" class="text-[10px] font-bold text-purple-200 leading-tight">ちびディノ</div>
+                <div id="home-pet-lv" class="text-[9px] font-display text-emerald-400">Lv.1 親密10</div>
+              </div>
+            </div>
+
+            <!-- Tap Hint -->
+            <span class="absolute bottom-1 left-2 text-[10px] text-slate-400 bg-slate-950/60 px-2 py-0.5 rounded-full">タップでリアクション</span>
+          </div>
+
+          <!-- Equipped Sneaker Summary Bar -->
+          <div onclick="switchTab('inventory', 'sneakers')" class="mt-1 bg-slate-950/75 hover:bg-slate-900/90 border border-slate-700/70 rounded-2xl p-2.5 flex items-center justify-between cursor-pointer transition active:scale-[0.99]">
+            <div class="flex items-center gap-2.5">
+              <div id="home-sneaker-svg" class="w-12 h-12 rounded-xl bg-slate-900 border border-emerald-500/40 p-1 flex items-center justify-center"></div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span id="home-sneaker-rarity" class="text-[9px] font-display font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Common</span>
+                  <span id="home-sneaker-name" class="text-xs font-bold text-white">エメラルド・ウォーカー</span>
+                </div>
+                <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
+                  <span id="home-sneaker-lv" class="text-emerald-400 font-display font-bold">Lv.1</span>
+                  <span>•</span>
+                  <span id="home-sneaker-speed">適正 1.0–6.0 km/h</span>
+                </div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] text-slate-400">耐久度</div>
+              <div id="home-sneaker-durability" class="text-xs font-display font-bold text-sky-300">100/100</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Growth & Daily Telemetry Dashboard -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="glass-card rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400 flex items-center justify-between">
+              <span>本日の歩行距離</span>
+              <span>👟</span>
+            </div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span id="home-today-dist" class="font-display font-black text-xl text-white">0.00</span>
+              <span class="text-xs text-slate-400">km</span>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-1">累計: <strong id="home-total-dist" class="text-emerald-400 font-display">0.00 km</strong></div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400 flex items-center justify-between">
+              <span>本日の獲得 MKW</span>
+              <span>🪙</span>
+            </div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span id="home-today-mkw" class="font-display font-black text-xl text-sky-300">0.00</span>
+              <span class="text-[10px] text-slate-400 font-display">/ <span id="home-daily-cap">20.0</span></span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-900 rounded-full mt-1.5 overflow-hidden">
+              <div id="home-cap-bar" class="h-full bg-sky-400 transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary CTA: START WALKING -->
+        <button onclick="switchTab('move')" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-500 text-slate-950 font-black text-base tracking-wide shadow-[0_0_30px_rgba(16,185,129,0.45)] hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-2.5">
+          <span class="text-xl">🚀</span>
+          <span>ウォーキング開始 / START MOVE</span>
+        </button>
+
+        <!-- Daily Mission Preview Card -->
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">📋</span>
+              <h3 class="text-xs font-bold text-white">デイリーミッション</h3>
+            </div>
+            <button onclick="switchTab('menu', 'missions')" class="text-[11px] text-emerald-400 font-bold">すべて見る →</button>
+          </div>
+          <div id="home-missions-preview" class="space-y-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== 2. MOVE (GPS WALKING) TAB ==================== -->
+      <section id="tab-move" class="hidden space-y-3">
+
+        <!-- GPS & Mode Status Header -->
+        <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="gps-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <div>
+              <div id="gps-status-text" class="text-xs font-bold text-white">GPS 待機中 (位置情報未取得)</div>
+              <div id="gps-accuracy-text" class="text-[10px] text-slate-400">精度: -- m • Haversine距離計算</div>
+            </div>
+          </div>
+
+          <!-- Simulation Mode Switch (Strictly Separated from Real GPS) -->
+          <button id="btn-sim-toggle" onclick="toggleSimulationMode()" class="px-2.5 py-1.5 rounded-xl text-[10px] font-bold border transition bg-slate-900 border-slate-700 text-slate-300">
+            🧪 テスト模擬: OFF
+          </button>
+        </div>
+
+        <!-- Simulation Warning Banner (Visible only when Sim Mode ON) -->
+        <div id="sim-mode-banner" class="hidden rounded-xl bg-amber-500/15 border border-amber-500/50 px-3 py-2 text-[11px] text-amber-200 flex items-start gap-2">
+          <span class="text-base leading-none">⚠️</span>
+          <div>
+            <strong>テストシミュレーションモード稼働中</strong><br/>
+            仮想移動データを使用します。正式なランキング・本番実績・累計公式距離には反映されません（テスト用サンドボックス報酬のみ付与）。
+          </div>
+        </div>
+
+        <!-- GPS Error Alert Box -->
+        <div id="gps-error-box" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/50 px-3 py-2.5 text-xs text-rose-200">
+          <div class="font-bold flex items-center gap-1.5"><span>📡</span> <span id="gps-error-title">位置情報を取得できません</span></div>
+          <p id="gps-error-msg" class="text-[11px] text-rose-300 mt-1">ブラウザの位置情報許可を確認してください。屋内やPC環境では「テスト模擬: ON」で動作確認が可能です。</p>
+        </div>
+
+        <!-- Real-Time Leaflet Map Container -->
+        <div class="relative rounded-2xl overflow-hidden border border-sky-500/30 shadow-xl h-56 bg-slate-950">
+          <div id="walk-map" class="w-full h-full z-10"><div id="map-unavailable">地図を読み込み中…<br>地図が使えない場合もGPS計測は利用できます。</div></div>
+
+          <!-- Map Overlay Badges -->
+          <div class="absolute top-2.5 left-2.5 z-20 flex flex-col gap-1.5">
+            <span id="move-mode-badge" class="px-2.5 py-1 rounded-lg bg-emerald-950/90 border border-emerald-400/50 text-[10px] font-bold text-emerald-300 backdrop-blur-md">
+              🛰️ REAL GPS MODE
+            </span>
+            <span id="move-pace-zone" class="px-2.5 py-1 rounded-lg bg-slate-950/85 border border-slate-700 text-[10px] font-bold text-slate-200 backdrop-blur-md">
+              適正速度: 1.0 - 6.0 km/h
+            </span>
+          </div>
+
+          <!-- Center on User Button -->
+          <button onclick="recenterMap()" class="absolute bottom-2.5 right-2.5 z-20 w-9 h-9 rounded-xl bg-slate-900/90 border border-slate-600 text-white flex items-center justify-center shadow-lg active:scale-90 transition" title="現在地へ移動">
+            🎯
+          </button>
+        </div>
+
+        <!-- Live Telemetry HUD -->
+        <div class="glass-card rounded-2xl p-3.5 space-y-3">
+          <!-- Main Distance & MKW -->
+          <div class="grid grid-cols-2 gap-3 pb-3 border-b border-slate-800">
+            <div class="text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">距離 / DISTANCE</div>
+              <div class="font-display font-black text-3xl text-white mt-0.5"><span id="move-dist">0.00</span> <span class="text-xs font-normal text-slate-400">km</span></div>
+            </div>
+            <div class="text-center border-l border-slate-800">
+              <div class="text-[10px] uppercase tracking-wider text-sky-400">獲得予定 MKW</div>
+              <div class="font-display font-black text-3xl text-sky-300 mt-0.5">+<span id="move-mkw">0.00</span></div>
+            </div>
+          </div>
+
+          <!-- Speed, Time, Energy, Calories -->
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div class="bg-slate-950/70 rounded-xl p-2">
+              <div class="text-[10px] text-slate-400">現在速度</div>
+              <div id="move-speed" class="font-display font-bold text-sm text-emerald-400 mt-0.5">0.0</div>
+              <div class="text-[9px] text-slate-500">km/h</div>
+            </div>
+            <div class="bg-slate-950/70 rounded-xl p-2">
+              <div class="text-[10px] text-slate-400">有効時間</div>
+              <div id="move-duration" class="font-display font-bold text-sm text-white mt-0.5">00:00</div>
+              <div class="text-[9px] text-slate-500">mm:ss</div>
+            </div>
+            <div class="bg-slate-950/70 rounded-xl p-2">
+              <div class="text-[10px] text-slate-400">消費⚡</div>
+              <div id="move-energy-used" class="font-display font-bold text-sm text-amber-300 mt-0.5">0.0</div>
+              <div class="text-[9px] text-slate-500">残 <span id="move-energy-rem">5.0</span></div>
+            </div>
+            <div class="bg-slate-950/70 rounded-xl p-2">
+              <div class="text-[10px] text-slate-400">消費kcal</div>
+              <div id="move-kcal" class="font-display font-bold text-sm text-rose-300 mt-0.5">0</div>
+              <div class="text-[9px] text-slate-500">推定</div>
+            </div>
+          </div>
+
+          <!-- Secondary Telemetry Row -->
+          <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+            <span>平均: <strong id="move-avg-speed" class="text-slate-200 font-display">0.0</strong> km/h</span>
+            <span>最大: <strong id="move-max-speed" class="text-slate-200 font-display">0.0</strong> km/h</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="chk-autopause" checked class="accent-emerald-500 rounded" />
+              <span>オートポーズ</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Walk Controls -->
+        <div id="walk-controls-idle">
+          <button onclick="startWorkout()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-base shadow-lg shadow-emerald-500/30 active:scale-95 transition flex items-center justify-center gap-2">
+            <span>▶</span>
+            <span>計測スタート</span>
+          </button>
+        </div>
+
+        <div id="walk-controls-active" class="hidden grid grid-cols-2 gap-3">
+          <button id="btn-pause-resume" onclick="togglePauseWorkout()" class="py-3.5 rounded-2xl bg-amber-500/20 border border-amber-400 text-amber-300 font-bold text-sm active:scale-95 transition">
+            ⏸ 一時停止
+          </button>
+          <button onclick="finishWorkout()" class="py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-black text-sm shadow-lg shadow-rose-500/30 active:scale-95 transition">
+            🏁 ゴール・終了
+          </button>
+        </div>
+
+        <!-- PWA Background Limitation & Anti-Cheat Notice -->
+        <div class="glass-card rounded-xl p-2.5 text-[10px] text-slate-400 leading-relaxed">
+          <strong class="text-slate-300">ℹ️ Web/PWA GPS仕様について:</strong> ブラウザの仕様上、画面ロック中やバックグラウンド移行時はOSによりGPS取得が制限される場合があります。取得できない区間の距離は架空補完されません。また瞬間移動や35km/h超の異常速度は不正対策により自動除外されます。
+        </div>
+
+      </section>
+
+      <!-- ==================== 3. WORLD (ADVENTURE & CHESTS) TAB ==================== -->
+      <section id="tab-world" class="hidden space-y-3.5">
+
+        <!-- Treasure Chest Slots -->
+        <div class="glass-card-gold rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">🧰</span>
+              <h2 class="text-xs font-bold text-amber-300">トレジャーボックス (空きスロット: <span id="chest-slot-count">0/4</span>)</h2>
+            </div>
+            <button onclick="openModal('modal-chest-rates')" class="text-[10px] text-amber-200 underline">排出確率を見る</button>
+          </div>
+          <div id="chest-slots-grid" class="grid grid-cols-4 gap-2">
+            <!-- 4 Chest Slots rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Dungeon Raid Banner -->
+        <div class="glass-card rounded-2xl p-3.5 border-purple-500/30">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-400/30">RAID BOSS</span>
+                <h3 class="text-sm font-bold text-white">古代樹の守護竜・ヴェルドラ</h3>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">歩行距離に応じて自動探索進行中！停止中に討伐報酬を受け取れます。</p>
+            </div>
+            <button onclick="challengeDungeonBoss()" class="shrink-0 px-3 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold shadow-lg active:scale-95 transition">
+              ⚔️ 討伐挑戦
+            </button>
+          </div>
+          <div class="mt-2.5">
+            <div class="flex justify-between text-[10px] text-slate-300 mb-1">
+              <span>探索進捗 (歩行で蓄積)</span>
+              <span id="dungeon-progress-text" class="font-display text-purple-300">100% (挑戦可能!)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+              <div id="dungeon-progress-bar" class="h-full bg-gradient-to-r from-purple-500 to-pink-500" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 12 Adventure World Zones -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-xs font-bold text-white flex items-center gap-1.5"><span>🌍</span> 冒険ワールドマップ (累計歩行距離で解放)</h2>
+            <span id="world-unlocked-count" class="text-[11px] font-display text-emerald-400">1 / 12</span>
+          </div>
+          <div id="world-zones-list" class="space-y-2.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== 4. INVENTORY (GEAR & PETS) TAB ==================== -->
+      <section id="tab-inventory" class="hidden space-y-3.5">
+
+        <!-- Sub-navigation Pills -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
+          <button id="inv-sub-sneakers" onclick="switchInvSub('sneakers')" class="py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition">👟 装備・スニーカー</button>
+          <button id="inv-sub-pets" onclick="switchInvSub('pets')" class="py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">🐾 ペット育成</button>
+          <button id="inv-sub-items" onclick="switchInvSub('items')" class="py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">💎 ジェム・素材</button>
+        </div>
+
+        <!-- SNEAKERS & GEAR SUB-VIEW -->
+        <div id="inv-view-sneakers" class="space-y-3">
+          <!-- Selected Sneaker Detail Card -->
+          <div id="selected-sneaker-panel" class="glass-card rounded-3xl p-4 space-y-3.5">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Owned Sneakers List -->
+          <div>
+            <div class="flex items-center justify-between mb-2 px-1">
+              <h3 class="text-xs font-bold text-slate-300">所持装備一覧</h3>
+              <button onclick="craftRandomBoxSneaker()" class="text-[11px] px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 font-bold active:scale-95 transition">
+                + 新規装備クラフト (50 MKW)
+              </button>
+            </div>
+            <div id="sneakers-grid" class="grid grid-cols-2 gap-2.5">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- PETS SUB-VIEW -->
+        <div id="inv-view-pets" class="hidden space-y-3">
+          <div id="pets-list" class="space-y-2.5">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- GEMS & MATERIALS SUB-VIEW -->
+        <div id="inv-view-items" class="hidden space-y-3">
+          <div class="glass-card rounded-2xl p-3.5">
+            <h3 class="text-xs font-bold text-white mb-2.5">💎 保有ジェム (装備スロットに装着可能)</h3>
+            <div id="gems-grid" class="grid grid-cols-2 gap-2">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-3.5">
+            <h3 class="text-xs font-bold text-white mb-2.5">🎒 探索素材・アイテム</h3>
+            <div id="materials-grid" class="grid grid-cols-3 gap-2">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== 5. MENU (HUB & SYSTEMS) TAB ==================== -->
+      <section id="tab-menu" class="hidden space-y-3.5">
+
+        <!-- Menu Grid Launcher -->
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="switchMenuPanel('missions')" class="menu-tile glass-card rounded-2xl p-2.5 flex flex-col items-center gap-1 active:scale-95 transition border-emerald-500/40">
+            <span class="text-xl">🎯</span>
+            <span class="text-[10px] font-bold text-slate-200">ミッション</span>
+          </button>
+          <button onclick="switchMenuPanel('base')" class="menu-tile glass-card rounded-2xl p-2.5 flex flex-col items-center gap-1 active:scale-95 transition">
+            <span class="text-xl">🏰</span>
+            <span class="text-[10px] font-bold text-slate-200">拠点開発</span>
+          </button>
+          <button onclick="switchMenuPanel('ranking')" class="menu-tile glass-card rounded-2xl p-2.5 flex flex-col items-center gap-1 active:scale-95 transition">
+            <span class="text-xl">🏆</span>
+            <span class="text-[10px] font-bold text-slate-200">ランキング</span>
+          </button>
+          <button onclick="switchMenuPanel('market')" class="menu-tile glass-card rounded-2xl p-2.5 flex flex-col items-center gap-1 active:scale-95 transition">
+            <span class="text-xl">⚖️</span>
+            <span class="text-[10px] font-bold text-slate-200">マーケット</span>
+          </button>
+          <button onclick="switchMenuPanel('guild')" class="menu-tile glass-card rounded-2xl p-2.5 flex flex-col items-center gap-1 active:scale-95 transition">
+            <span class="text-xl">🛡️</span>
+            <span class="text-[10px] font-bold text-slate-200">ギルド</span>
+          </button>
+          <button onclick="switchMenuPanel('wallet')" class="menu-tile glass-card rounded-2xl p-2.5 flex flex-col items-center gap-1 active:scale-95 transition">
+            <span class="text-xl">👛</span>
+            <span class="text-[10px] font-bold text-slate-200">Web3連携</span>
+          </button>
+          <button onclick="switchMenuPanel('history')" class="menu-tile glass-card rounded-2xl p-2.5 flex flex-col items-center gap-1 active:scale-95 transition">
+            <span class="text-xl">📊</span>
+            <span class="text-[10px] font-bold text-slate-200">運動履歴</span>
+          </button>
+          <button onclick="switchMenuPanel('settings')" class="menu-tile glass-card rounded-2xl p-2.5 flex flex-col items-center gap-1 active:scale-95 transition">
+            <span class="text-xl">⚙️</span>
+            <span class="text-[10px] font-bold text-slate-200">設定・保存</span>
+          </button>
+        </div>
+
+        <!-- Dynamic Sub-Panel Content -->
+        <div id="menu-subpanel-container" class="space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Bottom Fixed Navigation Bar -->
+    <nav class="bottom-nav px-2 pt-2 pb-1.5">
+      <div class="grid grid-cols-5 gap-1">
+        <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-400 bg-emerald-500/10 transition">
+          <span class="text-lg leading-none">🏠</span>
+          <span class="text-[10px] font-display font-bold mt-1">HOME</span>
+        </button>
+        <button onclick="switchTab('move')" id="nav-move" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
+          <span class="text-lg leading-none">👟</span>
+          <span class="text-[10px] font-display font-bold mt-1">MOVE</span>
+        </button>
+        <button onclick="switchTab('world')" id="nav-world" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
+          <span class="text-lg leading-none">🗺️</span>
+          <span class="text-[10px] font-display font-bold mt-1">WORLD</span>
+        </button>
+        <button onclick="switchTab('inventory')" id="nav-inventory" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
+          <span class="text-lg leading-none">🎒</span>
+          <span class="text-[10px] font-display font-bold mt-1">INVENTORY</span>
+        </button>
+        <button onclick="switchTab('menu')" id="nav-menu" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
+          <span class="text-lg leading-none">💠</span>
+          <span class="text-[10px] font-display font-bold mt-1">MENU</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- ==================== MODALS & OVERLAYS ==================== -->
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[420px] pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <!-- First-Time Tutorial / Onboarding Modal -->
+  <div id="modal-onboarding" class="hidden fixed inset-0 z-50 bg-[#03050a]/95 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-[430px] glass-card-emerald rounded-3xl p-5 space-y-4 my-auto border-emerald-400/50">
+      <div class="text-center">
+        <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-display font-bold">NEXT-GEN MOVE TO EARN RPG</span>
+        <h1 class="text-xl font-black text-white mt-2">MKT WORLD へようこそ！</h1>
+        <p class="text-xs text-slate-300 mt-1">歩くたびに、あなただけの冒険世界が成長します。</p>
+      </div>
+
+      <!-- Step 1: Player Name -->
+      <div>
+        <label class="block text-xs font-bold text-emerald-300 mb-1">1. 冒険者ネームを入力</label>
+        <input id="onboard-name" type="text" maxlength="16" placeholder="例: ソラ / Sora" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-400" />
+      </div>
+
+      <!-- Step 2: Starter Sneaker -->
+      <div>
+        <label class="block text-xs font-bold text-emerald-300 mb-1.5">2. 初期スニーカーを選択 (無料支給)</label>
+        <div class="grid grid-cols-2 gap-2" id="onboard-sneaker-choices">
+          <button type="button" onclick="selectOnboardSneaker('Walker')" data-type="Walker" class="onboard-snk p-2.5 rounded-xl bg-emerald-500/20 border-2 border-emerald-400 text-left transition">
+            <div class="text-xs font-bold text-white">🚶 Walker</div>
+            <div class="text-[10px] text-emerald-300">適正 1.0–6.0 km/h</div>
+            <div class="text-[10px] text-slate-400">毎日の散歩に最適</div>
+          </button>
+          <button type="button" onclick="selectOnboardSneaker('Jogger')" data-type="Jogger" class="onboard-snk p-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-left transition">
+            <div class="text-xs font-bold text-white">🏃 Jogger</div>
+            <div class="text-[10px] text-sky-300">適正 4.0–10.0 km/h</div>
+            <div class="text-[10px] text-slate-400">早歩き・ジョギング向け</div>
+          </button>
+          <button type="button" onclick="selectOnboardSneaker('Runner')" data-type="Runner" class="onboard-snk p-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-left transition">
+            <div class="text-xs font-bold text-white">⚡ Runner</div>
+            <div class="text-[10px] text-amber-300">適正 8.0–20.0 km/h</div>
+            <div class="text-[10px] text-slate-400">本格ランニング向け</div>
+          </button>
+          <button type="button" onclick="selectOnboardSneaker('Trainer')" data-type="Trainer" class="onboard-snk p-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-left transition">
+            <div class="text-xs font-bold text-white">🌟 Trainer</div>
+            <div class="text-[10px] text-purple-300">適正 1.0–20.0 km/h</div>
+            <div class="text-[10px] text-slate-400">全速度対応の万能型</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Starter Pet -->
+      <div>
+        <label class="block text-xs font-bold text-emerald-300 mb-1.5">3. パートナーペットを選択</label>
+        <div class="grid grid-cols-3 gap-2" id="onboard-pet-choices">
+          <button type="button" onclick="selectOnboardPet('dino')" data-pet="dino" class="onboard-pet p-2 rounded-xl bg-emerald-500/20 border-2 border-emerald-400 text-center transition">
+            <div class="text-xl">🦖</div>
+            <div class="text-[11px] font-bold text-white mt-0.5">ちびディノ</div>
+            <div class="text-[9px] text-emerald-300">MKW +5%</div>
+          </button>
+          <button type="button" onclick="selectOnboardPet('dragon')" data-pet="dragon" class="onboard-pet p-2 rounded-xl bg-slate-900/80 border border-slate-700 text-center transition">
+            <div class="text-xl">🐉</div>
+            <div class="text-[11px] font-bold text-white mt-0.5">ちびドラゴン</div>
+            <div class="text-[9px] text-amber-300">EXP +8%</div>
+          </button>
+          <button type="button" onclick="selectOnboardPet('slime')" data-pet="slime" class="onboard-pet p-2 rounded-xl bg-slate-900/80 border border-slate-700 text-center transition">
+            <div class="text-xl">💧</div>
+            <div class="text-[11px] font-bold text-white mt-0.5">星屑スライム</div>
+            <div class="text-[9px] text-sky-300">宝箱率 +8%</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-slate-950/80 rounded-xl p-2.5 text-[10px] text-slate-400">
+        ※ 初期通貨はすべてゲーム内模擬通貨です。距離計算は端末内で行います。地図表示時は外部地図サービスに地図タイルの取得リクエストが送られます。
+      </div>
+
+      <button onclick="completeOnboarding()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-sky-400 text-slate-950 font-black text-sm shadow-lg active:scale-95 transition">
+        冒険をはじめる！ ✨
+      </button>
+    </div>
+  </div>
+
+  <!-- Workout Result Summary Modal -->
+  <div id="modal-workout-result" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-[400px] glass-card-emerald rounded-3xl p-5 space-y-4 text-center border-emerald-400/50">
+      <div id="result-mode-pill" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
+        REAL GPS WORKOUT COMPLETE
+      </div>
+      <h2 class="text-xl font-black text-white">ウォーキング完了！🎉</h2>
+
+      <div class="grid grid-cols-2 gap-2.5 bg-slate-950/80 rounded-2xl p-3">
+        <div>
+          <div class="text-[10px] text-slate-400">移動距離</div>
+          <div id="res-dist" class="font-display font-black text-lg text-white">0.00 km</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-400">有効時間</div>
+          <div id="res-time" class="font-display font-black text-lg text-white">00:00</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-400">獲得 MKW</div>
+          <div id="res-mkw" class="font-display font-black text-lg text-sky-300">+0.00</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-400">獲得 EXP</div>
+          <div id="res-xp" class="font-display font-black text-lg text-emerald-400">+0 XP</div>
+        </div>
+      </div>
+
+      <div id="res-drop-box" class="hidden bg-amber-500/15 border border-amber-400/40 rounded-2xl p-3 text-xs text-amber-200 font-bold">
+        <!-- Drop notification -->
+      </div>
+
+      <button onclick="closeModal('modal-workout-result')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-sky-400 text-slate-950 font-black text-sm active:scale-95 transition">
+        報酬を受け取って閉じる
+      </button>
+    </div>
+  </div>
+
+  <!-- Generic Info / Notices / Chest Rates Modal -->
+  <div id="modal-notices" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-[400px] glass-card rounded-3xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">📢 お知らせ・アップデート情報</h3>
+        <button onclick="closeModal('modal-notices')" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs text-slate-300 max-h-72 overflow-y-auto pr-1">
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-emerald-500/30">
+          <div class="text-[10px] text-emerald-400 font-bold">NEW • Phase 1 正式稼働</div>
+          <div class="font-bold text-white mt-0.5">MKT WORLD へようこそ！</div>
+          <p class="text-[11px] text-slate-400 mt-1">GPS連動ウォーキング、エナジー6時間回復システム、IndexedDB自動セーブ、装備強化・ペット・拠点開発の基礎システムが稼働しています。</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-amber-500/30">
+          <div class="text-[10px] text-amber-400 font-bold">ECONOMY • 通貨仕様</div>
+          <div class="font-bold text-white mt-0.5">MKT / MKW は現在ゲーム内模擬通貨です</div>
+          <p class="text-[11px] text-slate-400 mt-1">暗号資産の換金・外部取引機能は本番ブロックチェーン監査後に実装予定です。毎日1kmのウォーキングでも着実に成長できるバランス設計となっています。</p>
+        </div>
+      </div>
+      <button onclick="closeModal('modal-notices')" class="w-full py-2.5 rounded-xl bg-slate-800 text-white font-bold text-xs">閉じる</button>
+    </div>
+  </div>
+
+  <!-- Chest Drop Rates Modal -->
+  <div id="modal-chest-rates" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-[400px] glass-card rounded-3xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-amber-300">🧰 宝箱ランク・排出確率</h3>
+        <button onclick="closeModal('modal-chest-rates')" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-400">※ 現金や換金可能な暗号資産による有料ランダム抽選はありません。すべてウォーキングと探索で獲得できます。</p>
+      <div class="space-y-1.5 text-xs">
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900"><span>🪵 Wooden / 🥉 Bronze</span><span class="text-sky-300">MKW 5〜25 / 強化石 60%</span></div>
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900"><span>🥈 Silver / 🥇 Gold</span><span class="text-emerald-300">MKW 30〜100 / Lv1-2ジェム 30%</span></div>
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900"><span>💎 Platinum / 💠 Diamond</span><span class="text-purple-300">進化結晶 / 設計図 8%</span></div>
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900"><span>👑 Legendary / 🌟 Mythic</span><span class="text-amber-300">ゲーム内MKT / 限定ペット卵 2%</span></div>
+      </div>
+      <button onclick="closeModal('modal-chest-rates')" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">確認</button>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================================
+       MKT WORLD - CORE GAME ENGINE (PHASE 1 + PHASE 2/3/4 FOUNDATIONS)
+       Architecture:
+       1. Config & Master Data (Ranks, Zones, Sneakers, Pets, Base Facilities, Missions)
+       2. Custom SVG Vector Art Factory (Mascot, Coins, Sneakers, Pets)
+       3. Procedural Web Audio API Sound Synthesizer (Zero external dependencies)
+       4. IndexedDB + localStorage Persistent Auto-Save & Migration Manager
+       5. Energy & Anti-Cheat Reward Calculator Engine
+       6. Real Geolocation + Leaflet Map & Simulation Mode Controller
+       7. UI Renderer & Event Handlers
+    ============================================================================ */
+
+    // -------------------- 1. MASTER CONFIGURATION --------------------
+    const GAME_CONFIG = {
+      DB_NAME: 'MKT_WORLD_DB',
+      DB_VERSION: 1,
+      STORE_NAME: 'player_save',
+      SAVE_KEY: 'main_profile_v1',
+      ENERGY_REGEN_INTERVAL_MS: 6 * 60 * 60 * 1000, // 6 hours
+      ENERGY_REGEN_RATIO: 0.25, // 25% of max energy every 6 hours
+      ENERGY_COST_PER_MINUTE: 0.2,
+      MAX_VALID_SPEED_KMH: 35.0, // Anti-cheat ceiling
+      MAX_GPS_ACCURACY_M: 65, // Filter noisy jumps
+      TELEPORT_MAX_SPEED_MPS: 14.0, // ~50 km/h instant jump guard
+      BASE_DAILY_MKW_CAP: 20.0,
+      XP_PER_KM_BASE: 120,
+      RANKS: ['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS', 'MASTER', 'GRAND MASTER', 'LEGEND', 'GOD'],
+      SNEAKER_TYPES: {
+        Walker:  { minSpeed: 1.0, maxSpeed: 6.0,  baseFactor: 4.2, label: 'ウォーキング特化' },
+        Jogger:  { minSpeed: 4.0, maxSpeed: 10.0, baseFactor: 5.0, label: 'ジョギング特化' },
+        Runner:  { minSpeed: 8.0, maxSpeed: 20.0, baseFactor: 6.0, label: 'ランニング特化' },
+        Trainer: { minSpeed: 1.0, maxSpeed: 20.0, baseFactor: 4.8, label: '全速度万能型' },
+        Explorer:{ minSpeed: 1.5, maxSpeed: 8.0,  baseFactor: 4.5, label: '探索・宝箱特化' }
+      },
+      RARITIES: [
+        { name: 'Common',     maxLv: 30, mult: 1.0, statPts: 4,  color: 'text-slate-300' },
+        { name: 'Uncommon',   maxLv: 35, mult: 1.2, statPts: 6,  color: 'text-emerald-400' },
+        { name: 'Rare',       maxLv: 40, mult: 1.45,statPts: 8,  color: 'text-sky-400' },
+        { name: 'SuperRare',  maxLv: 45, mult: 1.75,statPts: 10, color: 'text-purple-400' },
+        { name: 'Epic',       maxLv: 50, mult: 2.1, statPts: 12, color: 'text-pink-400' },
+        { name: 'Legendary',  maxLv: 60, mult: 2.6, statPts: 15, color: 'text-amber-300' },
+        { name: 'Mythic',     maxLv: 75, mult: 3.2, statPts: 18, color: 'text-rose-400' },
+        { name: 'Genesis',    maxLv: 99, mult: 3.8, statPts: 22, color: 'text-teal-300' }
+      ],
+      WORLD_ZONES: [
+        { id: 1,  name: 'はじまりの草原',   reqKm: 0,    desc: '爽やかな風が吹く冒険の出発点。木漏れ日の小道。', drops: '薬草, 木材, Wooden宝箱' },
+        { id: 2,  name: '神秘の森',         reqKm: 3,    desc: '光る胞子が舞う幻想の樹海。精霊の気配が漂う。', drops: '精霊の雫, グリーンジェム' },
+        { id: 3,  name: '黄金砂漠',         reqKm: 10,   desc: '古代王朝の遺跡が眠る広大な砂丘地帯。', drops: '砂金石, Bronze宝箱' },
+        { id: 4,  name: '氷結の大地',       reqKm: 25,   desc: 'オーロラが夜空を彩る永久凍土の結晶原野。', drops: '氷晶のかけら, ブルージェム' },
+        { id: 5,  name: '火山地帯',         reqKm: 50,   desc: 'マグマの鼓動が響く灼熱の鍛冶場エリア。', drops: '紅蓮鉱石, レッドジェム' },
+        { id: 6,  name: '古代遺跡',         reqKm: 100,  desc: '失われた超文明のテクノロジーが眠る神殿群。', drops: '古代歯車, Silver宝箱' },
+        { id: 7,  name: '天空の島',         reqKm: 200,  desc: '雲海の上に浮かぶ浮遊大陸と風の回廊。', drops: '天馬の羽根, Gold宝箱' },
+        { id: 8,  name: '深海神殿',         reqKm: 350,  desc: '蒼い発光サンゴに照らされた海底の聖域。', drops: '深海真珠, パープルジェム' },
+        { id: 9,  name: '闇の王国',         reqKm: 550,  desc: '月光だけが差す静寂と試練の黒曜城塞。', drops: '闇の結晶, Platinum宝箱' },
+        { id: 10, name: '伝説の楽園',       reqKm: 800,  desc: '虹の滝が流れる幻獣たちの安息の地。', drops: '虹色の花弁, Diamond宝箱' },
+        { id: 11, name: '宇宙エリア',       reqKm: 1200, desc: '星々の軌道上を歩く無重力アストラル回廊。', drops: '星屑のコア, Legendary宝箱' },
+        { id: 12, name: '神々の領域',       reqKm: 2000, desc: 'すべての歩みが伝説となる究極の聖域。', drops: '神話の欠片, Mythic宝箱' }
+      ],
+      BASE_FACILITIES: [
+        { id: 'house',     name: 'プレイヤーハウス', icon: '🏡', desc: '休息日保護上限 & 経験値ボーナス上昇', baseCost: 30 },
+        { id: 'blacksmith',name: '鍛冶屋',           icon: '⚒️', desc: '装備修理コスト割引 & 強化効率UP', baseCost: 40 },
+        { id: 'ranch',     name: 'ペット牧場',       icon: '🐾', desc: 'ペット親密度 & 獲得経験値ボーナス', baseCost: 45 },
+        { id: 'gemlab',    name: 'ジェム研究所',     icon: '💎', desc: 'ジェム合成成功率 & 効果増幅', baseCost: 60 },
+        { id: 'workshop',  name: '装備工房',         icon: '👟', desc: '新装備クラフト品質 & ステータス補正', baseCost: 70 },
+        { id: 'vault',     name: '宝物庫',           icon: '🏛️', desc: '1日のMKW獲得上限を拡張 (+2/Lv)', baseCost: 80 },
+        { id: 'farm',      name: '薬草農園',         icon: '🌿', desc: '探索素材の自動収穫効率UP', baseCost: 35 },
+        { id: 'airship',   name: '飛行船発着場',     icon: '⛵', desc: '遠征・ダンジョン探索速度UP', baseCost: 100 }
+      ],
+      LEVEL_UNLOCKS: [
+        { lv: 5,  label: 'デイリーミッション' },
+        { lv: 10, label: '装備強化' },
+        { lv: 15, label: 'ペット育成' },
+        { lv: 20, label: 'ランキング' },
+        { lv: 25, label: 'クラフト' },
+        { lv: 30, label: 'ギルド' },
+        { lv: 40, label: '装備進化' },
+        { lv: 50, label: '特殊ダンジョン' },
+        { lv: 60, label: '拠点開発' },
+        { lv: 70, label: '特殊スキル' },
+        { lv: 80, label: 'レジェンダリークエスト' },
+        { lv: 90, label: 'エンドコンテンツ' },
+        { lv: 100,label: '転生・プレステージ' }
+      ]
+    };
+
+    // -------------------- 2. CUSTOM SVG ART FACTORY --------------------
+    const SVG_ART = {
+      mktCoin: () => `
+        <svg viewBox="0 0 64 64" class="w-full h-full">
+          <defs>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="45%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#goldGrad)" stroke="#fef9c3" stroke-width="2.5"/>
+          <circle cx="32" cy="32" r="23" fill="none" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="4 2"/>
+          <path d="M20 42V22l12 10 12-10v20" fill="none" stroke="#451a03" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="32" cy="14" r="2.5" fill="#fef9c3"/>
+        </svg>`,
+      mkwCoin: () => `
+        <svg viewBox="0 0 64 64" class="w-full h-full">
+          <defs>
+            <linearGradient id="silverBlueGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="50%" stop-color="#7dd3fc"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#silverBlueGrad)" stroke="#e0f2fe" stroke-width="2.5"/>
+          <circle cx="32" cy="32" r="23" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.7"/>
+          <path d="M23 43l6-14 6 6 6-14" fill="none" stroke="#0c4a6e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="32" cy="16" r="3" fill="#0c4a6e"/>
+        </svg>`,
+      chibiMascot: () => `
+        <svg viewBox="0 0 160 160" class="w-full h-full">
+          <defs>
+            <linearGradient id="hoodieGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#34d399"/>
+              <stop offset="100%" stop-color="#059669"/>
+            </linearGradient>
+            <linearGradient id="visorGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#818cf8"/>
+            </linearGradient>
+          </defs>
+          <!-- Ground Shadow -->
+          <ellipse cx="80" cy="146" rx="34" ry="7" fill="rgba(16,185,129,0.28)"/>
+          <!-- Dino Tail -->
+          <path d="M108 116 Q134 112 130 98 Q118 104 106 105 Z" fill="#10b981"/>
+          <!-- Cape / Hoodie Body -->
+          <path d="M48 92 C44 122 48 134 80 134 C112 134 116 122 112 92 Z" fill="url(#hoodieGrad)" stroke="#a7f3d0" stroke-width="2"/>
+          <!-- Chest Tech Core -->
+          <circle cx="80" cy="108" r="7" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="80" cy="108" r="3" fill="#38bdf8"/>
+          <!-- Feet / Cyber Sneakers -->
+          <rect x="55" y="130" width="18" height="11" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="87" y="130" width="18" height="11" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <!-- Hood Head -->
+          <circle cx="80" cy="62" r="36" fill="url(#hoodieGrad)" stroke="#a7f3d0" stroke-width="2.5"/>
+          <!-- Dino Spikes on Hood -->
+          <polygon points="74,24 80,12 86,24" fill="#fbbf24"/>
+          <polygon points="56,30 58,19 67,26" fill="#fbbf24"/>
+          <polygon points="104,30 102,19 93,26" fill="#fbbf24"/>
+          <!-- Cute Face -->
+          <circle cx="80" cy="67" r="25" fill="#ffedd5"/>
+          <!-- Eyes -->
+          <ellipse cx="70" cy="66" rx="4" ry="5" fill="#0f172a"/>
+          <circle cx="71.5" cy="64" r="1.5" fill="#ffffff"/>
+          <ellipse cx="90" cy="66" rx="4" ry="5" fill="#0f172a"/>
+          <circle cx="91.5" cy="64" r="1.5" fill="#ffffff"/>
+          <!-- Blush & Smile -->
+          <ellipse cx="63" cy="72" rx="3.5" ry="2" fill="#fda4af" opacity="0.8"/>
+          <ellipse cx="97" cy="72" rx="3.5" ry="2" fill="#fda4af" opacity="0.8"/>
+          <path d="M75 74 Q80 79 85 74" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Tech Goggles on Forehead -->
+          <rect x="54" y="42" width="52" height="13" rx="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="59" y="45" width="18" height="7" rx="3.5" fill="url(#visorGrad)"/>
+          <rect x="83" y="45" width="18" height="7" rx="3.5" fill="url(#visorGrad)"/>
+        </svg>`,
+      sneaker: (type = 'Walker', rarity = 'Common') => {
+        const colors = {
+          Common: ['#94a3b8', '#475569'],
+          Uncommon: ['#34d399', '#059669'],
+          Rare: ['#38bdf8', '#0284c7'],
+          SuperRare: ['#c084fc', '#7e22ce'],
+          Epic: ['#f472b6', '#db2777'],
+          Legendary: ['#fbbf24', '#d97706'],
+          Mythic: ['#fb7185', '#e11d48'],
+          Genesis: ['#2dd4bf', '#0d9488']
+        };
+        const [c1, c2] = colors[rarity] || colors.Common;
+        return `
+          <svg viewBox="0 0 80 60" class="w-full h-full">
+            <defs>
+              <linearGradient id="snk_${rarity}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="${c1}"/>
+                <stop offset="100%" stop-color="${c2}"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 42 L18 22 L34 25 L48 16 L66 32 Q72 38 68 45 L12 45 Z" fill="url(#snk_${rarity})" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M10 45 L70 45 L68 51 L12 51 Z" fill="#0f172a" stroke="${c1}" stroke-width="1.5"/>
+            <line x1="36" y1="24" x2="43" y2="20" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            <line x1="41" y1="28" x2="48" y2="24" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="24" cy="36" r="3" fill="#fff" opacity="0.85"/>
+          </svg>`;
+      },
+      pet: (kind = 'dino') => {
+        if (kind === 'dragon') {
+          return `<svg viewBox="0 0 64 64" class="w-full h-full">
+            <circle cx="32" cy="35" r="20" fill="#f59e0b" stroke="#fef3c7" stroke-width="2"/>
+            <polygon points="16,22 10,12 22,18" fill="#fbbf24"/>
+            <polygon points="48,22 54,12 42,18" fill="#fbbf24"/>
+            <circle cx="25" cy="33" r="3" fill="#0f172a"/>
+            <circle cx="39" cy="33" r="3" fill="#0f172a"/>
+            <path d="M27 41 Q32 45 37 41" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+          </svg>`;
+        }
+        if (kind === 'slime') {
+          return `<svg viewBox="0 0 64 64" class="w-full h-full">
+            <path d="M12 44 C12 24 22 16 32 16 C42 16 52 24 52 44 C52 50 12 50 12 44 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>
+            <circle cx="25" cy="34" r="3" fill="#0f172a"/>
+            <circle cx="39" cy="34" r="3" fill="#0f172a"/>
+            <polygon points="32,8 34,13 39,13 35,16 36,21 32,18 28,21 29,16 25,13 30,13" fill="#fde047"/>
+          </svg>`;
+        }
+        // Default: Chibi Dino
+        return `<svg viewBox="0 0 64 64" class="w-full h-full">
+          <circle cx="32" cy="35" r="20" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
+          <polygon points="29,15 32,8 35,15" fill="#fbbf24"/>
+          <circle cx="25" cy="33" r="3" fill="#0f172a"/>
+          <circle cx="39" cy="33" r="3" fill="#0f172a"/>
+          <ellipse cx="32" cy="41" rx="7" ry="4" fill="#d1fae5"/>
+        </svg>`;
+      }
+    };
+
+    // -------------------- 3. PROCEDURAL WEB AUDIO SYNTHESIZER --------------------
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      },
+      playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.08, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) { /* Audio blocked before gesture */ }
+      },
+      click() { this.playTone(680, 'triangle', 0.06, 0.05); },
+      coin()  {
+        this.playTone(987.77, 'sine', 0.1, 0.09, 0);
+        this.playTone(1318.51, 'sine', 0.22, 0.09, 0.08);
+      },
+      levelUp() {
+        [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+          this.playTone(f, 'triangle', 0.22, 0.1, i * 0.09);
+        });
+      },
+      chest() {
+        [440, 554.37, 659.25, 880, 1174.66].forEach((f, i) => {
+          this.playTone(f, 'sine', 0.25, 0.1, i * 0.07);
+        });
+      },
+      cuteChirp() {
+        this.playTone(740, 'sine', 0.08, 0.07, 0);
+        this.playTone(980, 'sine', 0.12, 0.07, 0.07);
+      }
+    };
+
+    // -------------------- 4. DEFAULT STATE & INDEXEDDB PERSISTENCE --------------------
+    function createDefaultState(name = 'Adventurer', starterType = 'Walker', starterPet = 'dino') {
+      const now = Date.now();
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const petMap = {
+        dino:   { id: 'pet_1', kind: 'dino',   name: 'ちびディノ',   rarity: 'Rare',   lv: 1, xp: 0, intimacy: 10, bonusType: 'mkw',  bonusVal: 5 },
+        dragon: { id: 'pet_2', kind: 'dragon', name: 'ちびドラゴン', rarity: 'Epic',   lv: 1, xp: 0, intimacy: 10, bonusType: 'xp',   bonusVal: 8 },
+        slime:  { id: 'pet_3', kind: 'slime',  name: '星屑スライム', rarity: 'Rare',   lv: 1, xp: 0, intimacy: 10, bonusType: 'luck', bonusVal: 8 }
+      };
+
+      return {
+        schemaVersion: 1,
+        initialized: false,
+        profile: {
+          name: name,
+          level: 1,
+          xp: 0,
+          prestige: 0,
+          rankIndex: 0, // 0 = F
+          createdAt: now,
+          lastLoginDate: todayStr,
+          loginClaimedToday: false,
+          streakDays: 1,
+          restDaysAvailable: 2
+        },
+        currencies: {
+          mkt: 1.50,  // Initial welcome simulated MKT
+          mkw: 50.00  // Initial welcome simulated MKW
+        },
+        energy: {
+          current: 5.0,
+          maxBase: 5.0,
+          lastUpdatedAt: now
+        },
+        stats: {
+          totalOfficialKm: 0,
+          totalSimulationKm: 0,
+          todayDate: todayStr,
+          todayKm: 0,
+          todayMkwEarned: 0,
+          totalWorkouts: 0
+        },
+        equippedSneakerId: 'snk_starter_1',
+        selectedSneakerId: 'snk_starter_1',
+        sneakers: [
+          {
+            id: 'snk_starter_1',
+            name: `エメラルド・${starterType}`,
+            type: starterType,
+            rarity: 'Common',
+            lv: 1,
+            durability: 100,
+            maxDurability: 100,
+            freePoints: 4,
+            locked: true,
+            baseStats: {
+              Efficiency: 12,
+              Luck: 8,
+              Durability: 10,
+              Comfort: 9,
+              Experience: 10,
+              Exploration: 8,
+              Fortune: 6,
+              Recovery: 7
+            },
+            addedStats: {
+              Efficiency: 0, Luck: 0, Durability: 0, Comfort: 0,
+              Experience: 0, Exploration: 0, Fortune: 0, Recovery: 0
+            },
+            gems: [null, null]
+          }
+        ],
+        equippedPetId: petMap[starterPet].id,
+        pets: [petMap[starterPet]],
+        gems: [
+          { id: 'gem_r1', color: 'レッド', stat: 'Efficiency', lv: 1, bonus: 4 },
+          { id: 'gem_g1', color: 'グリーン', stat: 'Luck', lv: 1, bonus: 4 }
+        ],
+        materials: {
+          '強化石': 5,
+          '薬草': 3,
+          '進化結晶': 1
+        },
+        chests: [
+          { id: 'ch_init_1', rank: 'Wooden', unlockedAt: now - 1000 }
+        ],
+        dungeonProgress: 100, // Ready for first boss battle!
+        baseFacilities: {
+          house: 1, blacksmith: 1, ranch: 1, gemlab: 1,
+          workshop: 1, vault: 1, farm: 1, airship: 1
+        },
+        missions: {
+          dailyDate: todayStr,
+          daily: [
+            { id: 'd_walk1', title: '1.0km ウォーキングする', target: 1.0, progress: 0, rewardMkw: 8, rewardXp: 80, claimed: false, type: 'km' },
+            { id: 'd_walk3', title: '3.0km ウォーキングする', target: 3.0, progress: 0, rewardMkw: 20, rewardXp: 200, claimed: false, type: 'km' },
+            { id: 'd_pet',   title: 'ホームでキャラクターと触れ合う', target: 1, progress: 0, rewardMkw: 3, rewardXp: 30, claimed: false, type: 'tap' },
+            { id: 'd_chest', title: '宝箱を1回開封する', target: 1, progress: 0, rewardMkw: 5, rewardXp: 50, claimed: false, type: 'chest' }
+          ],
+          longTerm: [
+            { id: 'lt_10',   title: '累計 10km 達成', target: 10,   rewardMkw: 50,  rewardMkt: 0.5, claimed: false },
+            { id: 'lt_50',   title: '累計 50km 達成', target: 50,   rewardMkw: 150, rewardMkt: 1.5, claimed: false },
+            { id: 'lt_100',  title: '累計 100km 達成',target: 100,  rewardMkw: 300, rewardMkt: 3.0, claimed: false },
+            { id: 'lt_500',  title: '累計 500km 達成',target: 500,  rewardMkw: 1000,rewardMkt: 10.0,claimed: false },
+            { id: 'lt_1000', title: '累計 1000km 達成',target: 1000,rewardMkw: 2500,rewardMkt: 25.0,claimed: false }
+          ]
+        },
+        walkHistory: [],
+        settings: {
+          soundEnabled: true,
+          reducedMotion: false
+        }
+      };
+    }
+
+    let state = createDefaultState();
+    let dbInstance = null;
+
+    function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    // IndexedDB Wrapper with localStorage Backup Mirror
+    const StorageEngine = {
+      async openDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) {
+            reject(new Error('IndexedDB not supported'));
+            return;
+          }
+          const req = indexedDB.open(GAME_CONFIG.DB_NAME, GAME_CONFIG.DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(GAME_CONFIG.STORE_NAME)) {
+              db.createObjectStore(GAME_CONFIG.STORE_NAME);
+            }
+          };
+          req.onsuccess = () => {
+            dbInstance = req.result;
+            resolve(dbInstance);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      },
+      async load() {
+        let mirror = null, primary = null;
+        try { mirror = JSON.parse(localStorage.getItem('MKT_WORLD_BACKUP_MIRROR') || 'null'); } catch (e) { console.warn('Backup read:', e); }
+        try {
+          const db = await this.openDB();
+          primary = await new Promise((resolve, reject) => {
+            const req = db.transaction(GAME_CONFIG.STORE_NAME, 'readonly').objectStore(GAME_CONFIG.STORE_NAME).get(GAME_CONFIG.SAVE_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (e) { console.warn('IndexedDB read:', e); }
+        const valid = v => v && v.profile && v.currencies && v.energy && Array.isArray(v.sneakers);
+        if (!valid(primary)) return valid(mirror) ? mirror : null;
+        if (!valid(mirror)) return primary;
+        return (mirror._pwaSavedAt || 0) >= (primary._pwaSavedAt || 0) ? mirror : primary;
+      },
+      async save() {
+        let mirrorOK = false, dbOK = false;
+        state.currencies.mkt = Math.max(0, Number(state.currencies.mkt.toFixed(4)));
+        state.currencies.mkw = Math.max(0, Number(state.currencies.mkw.toFixed(2)));
+        state._pwaSavedAt = Math.max(Date.now(), (state._pwaSavedAt || 0) + 1);
+        const serialized = JSON.stringify(state);
+        try { localStorage.setItem('MKT_WORLD_BACKUP_MIRROR', serialized); mirrorOK = true; } catch (e) { console.warn('Backup write:', e); }
+        try {
+          if (!dbInstance) await this.openDB();
+          await new Promise((resolve, reject) => {
+            const tx = dbInstance.transaction(GAME_CONFIG.STORE_NAME, 'readwrite');
+            tx.oncomplete = resolve;
+            tx.onerror = tx.onabort = () => reject(tx.error);
+            tx.objectStore(GAME_CONFIG.STORE_NAME).put(JSON.parse(serialized), GAME_CONFIG.SAVE_KEY);
+          });
+          dbOK = true;
+        } catch (e) { console.warn('IndexedDB write:', e); }
+        const dot = document.getElementById('save-indicator-dot');
+        const txt = document.getElementById('save-indicator-text');
+        if (dot && txt) {
+          dot.className = 'w-1.5 h-1.5 rounded-full ' + (dbOK && mirrorOK ? 'bg-emerald-400' : dbOK || mirrorOK ? 'bg-amber-400' : 'bg-rose-400');
+          txt.textContent = dbOK && mirrorOK ? '自動保存完了（2重保存）' : dbOK || mirrorOK ? '自動保存完了（片側のみ）' : '保存失敗：JSONをバックアップしてください';
+        }
+        return dbOK || mirrorOK;
+      }
+    };
+
+    // -------------------- 5. ENERGY, LEVEL & ECONOMY ENGINE --------------------
+    function getMaxEnergy() {
+      const sneakerBonus = Math.max(0, (state.sneakers.length - 1) * 1.0);
+      const lvBonus = Math.floor(state.profile.level / 10) * 0.5;
+      return Math.min(30, Number((state.energy.maxBase + sneakerBonus + lvBonus).toFixed(1)));
+    }
+
+    function getDailyMkwCap() {
+      const vaultLv = state.baseFacilities.vault || 1;
+      return Number((GAME_CONFIG.BASE_DAILY_MKW_CAP + (state.profile.level - 1) * 1.5 + (vaultLv - 1) * 2).toFixed(1));
+    }
+
+    function updateEnergyRegeneration() {
+      const now = Date.now();
+      const maxE = getMaxEnergy();
+      if (state.energy.current >= maxE) {
+        state.energy.current = maxE;
+        state.energy.lastUpdatedAt = now;
+        return 0; // ms until next tick
+      }
+
+      const elapsed = now - state.energy.lastUpdatedAt;
+      const interval = GAME_CONFIG.ENERGY_REGEN_INTERVAL_MS;
+      if (elapsed >= interval) {
+        const ticks = Math.floor(elapsed / interval);
+        const recoverAmount = ticks * (maxE * GAME_CONFIG.ENERGY_REGEN_RATIO);
+        state.energy.current = Math.min(maxE, Number((state.energy.current + recoverAmount).toFixed(2)));
+        state.energy.lastUpdatedAt += ticks * interval;
+        StorageEngine.save();
+      }
+      return Math.max(0, interval - (now - state.energy.lastUpdatedAt));
+    }
+
+    function checkDailyRollover() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      if (state.stats.todayDate !== todayStr) {
+        // Check streak
+        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        if (state.profile.lastLoginDate === yesterday) {
+          state.profile.streakDays += 1;
+        } else if (state.profile.lastLoginDate !== todayStr) {
+          if (state.profile.restDaysAvailable > 0) {
+            state.profile.restDaysAvailable -= 1;
+          } else {
+            state.profile.streakDays = 1;
+          }
+        }
+        state.profile.lastLoginDate = todayStr;
+        state.profile.loginClaimedToday = false;
+        state.stats.todayDate = todayStr;
+        state.stats.todayKm = 0;
+        state.stats.todayMkwEarned = 0;
+
+        // Reset Daily Missions
+        state.missions.dailyDate = todayStr;
+        state.missions.daily.forEach(m => { m.progress = 0; m.claimed = false; });
+        StorageEngine.save();
+      }
+    }
+
+    function getRequiredXp(lv) {
+      return Math.floor(100 * Math.pow(lv, 1.35));
+    }
+
+    function grantXp(amount) {
+      state.profile.xp += Math.round(amount);
+      let leveledUp = false;
+      while (state.profile.level < 100 && state.profile.xp >= getRequiredXp(state.profile.level)) {
+        state.profile.xp -= getRequiredXp(state.profile.level);
+        state.profile.level += 1;
+        leveledUp = true;
+        // Rank promotion every 8 levels
+        const newRank = Math.min(GAME_CONFIG.RANKS.length - 1, Math.floor((state.profile.level - 1) / 8));
+        if (newRank > state.profile.rankIndex) {
+          state.profile.rankIndex = newRank;
+        }
+      }
+      if (leveledUp) {
+        SoundFX.levelUp();
+        showToast(`🎉 LEVEL UP! Lv.${state.profile.level} に到達しました！`, 'emerald');
+      }
+    }
+
+    function getSneakerTotalStats(snk) {
+      const rarityObj = GAME_CONFIG.RARITIES.find(r => r.name === snk.rarity) || GAME_CONFIG.RARITIES[0];
+      const lvMult = 1 + (snk.lv - 1) * 0.06;
+      const res = {};
+      for (const key of Object.keys(snk.baseStats)) {
+        let gemBonus = 0;
+        (snk.gems || []).forEach(g => {
+          if (g && g.stat === key) gemBonus += g.bonus * g.lv;
+        });
+        res[key] = Math.round((snk.baseStats[key] * rarityObj.mult * lvMult) + (snk.addedStats[key] || 0) + gemBonus);
+      }
+      return res;
+    }
+
+    // -------------------- 6. GPS & LEAFLET WALKING CONTROLLER --------------------
+    const WalkTracker = {
+      active: false,
+      paused: false,
+      simMode: false,
+      watchId: null,
+      timerInterval: null,
+      simInterval: null,
+      map: null,
+      polyline: null,
+      marker: null,
+      coords: [],
+      lastValidPoint: null,
+      lastTickTime: 0,
+      distanceKm: 0,
+      activeSeconds: 0,
+      currentSpeedKmh: 0,
+      maxSpeedKmh: 0,
+      mkwEarned: 0,
+      energyConsumed: 0,
+      lastLapKm: 0,
+
+      initMap() {
+        if (this.map) {
+          setTimeout(() => this.map.invalidateSize(), 150);
+          return;
+        }
+        if (typeof L === 'undefined') return;
+        document.getElementById('map-unavailable')?.remove();
+        const defaultLatLng = this.lastValidPoint ? [this.lastValidPoint.lat, this.lastValidPoint.lng] : [35.6812, 139.7671]; // Default Tokyo Station until GPS locks
+        this.map = L.map('walk-map', {
+          zoomControl: false,
+          attributionControl: true
+        }).setView(defaultLatLng, 16);
+
+        // CartoDB Dark Matter Tiles (Compliant attribution)
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+          subdomains: 'abcd',
+          maxZoom: 19
+        }).addTo(this.map);
+
+        this.polyline = L.polyline(this.coords || [], {
+          color: '#10b981',
+          weight: 5,
+          opacity: 0.9
+        }).addTo(this.map);
+
+        const pulseIcon = L.divIcon({
+          className: 'custom-gps-pin',
+          html: `<div style="width:18px;height:18px;border-radius:50%;background:#38bdf8;border:3px solid #fff;box-shadow:0 0 14px #38bdf8;"></div>`,
+          iconSize: [18, 18],
+          iconAnchor: [9, 9]
+        });
+        this.marker = L.marker(defaultLatLng, { icon: pulseIcon }).addTo(this.map);
+      },
+
+      haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) ** 2 +
+                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                  Math.sin(dLon / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      },
+
+      handlePosition(lat, lng, accuracy = 10, timestamp = Date.now()) {
+        const statusDot = document.getElementById('gps-status-dot');
+        const statusTxt = document.getElementById('gps-status-text');
+        const accTxt = document.getElementById('gps-accuracy-text');
+        const errBox = document.getElementById('gps-error-box');
+
+        if (errBox) errBox.classList.add('hidden');
+        if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        if (statusTxt) statusTxt.textContent = this.simMode ? 'シミュレーション座標受信中' : 'GPS 測位中 (信号良好)';
+        if (accTxt) accTxt.textContent = `精度: ±${Math.round(accuracy)}m • Haversine距離計算`;
+
+        if (this.map && this.marker) {
+          this.marker.setLatLng([lat, lng]);
+          this.map.panTo([lat, lng], { animate: true });
+        }
+
+        if (!this.active || this.paused) return;
+
+        // Filter poor accuracy
+        if (accuracy > GAME_CONFIG.MAX_GPS_ACCURACY_M && !this.simMode) {
+          return;
+        }
+
+        if (this.lastValidPoint) {
+          const dtSec = (timestamp - this.lastValidPoint.timestamp) / 1000;
+          if (dtSec <= 0.5) return; // Duplicate guard
+
+          const stepKm = this.haversineKm(this.lastValidPoint.lat, this.lastValidPoint.lng, lat, lng);
+          const speedKmh = (stepKm / dtSec) * 3600;
+
+          // Anti-Cheat: Teleportation & Vehicle Speed Filter
+          if (speedKmh > GAME_CONFIG.MAX_VALID_SPEED_KMH) {
+            showToast('⚠️ 異常速度を検知したため区間報酬を除外しました', 'amber');
+            this.lastValidPoint = { lat, lng, timestamp };
+            return;
+          }
+
+          // Auto-pause check if nearly stationary (< 0.6 km/h)
+          const autoPause = document.getElementById('chk-autopause')?.checked;
+          if (autoPause && speedKmh < 0.6 && !this.simMode) {
+            this.currentSpeedKmh = 0;
+            this.updateHud();
+            return;
+          }
+
+          this.distanceKm += stepKm;
+          this.currentSpeedKmh = speedKmh;
+          if (speedKmh > this.maxSpeedKmh) this.maxSpeedKmh = speedKmh;
+
+          this.coords.push([lat, lng]);
+          if (this.polyline) this.polyline.setLatLngs(this.coords);
+
+          // 1km Lap Alert
+          const currentLap = Math.floor(this.distanceKm);
+          if (currentLap > this.lastLapKm) {
+            this.lastLapKm = currentLap;
+            SoundFX.coin();
+            showToast(`🏁 ${currentLap}km ラップ達成！`, 'emerald');
+          }
+        }
+
+        this.lastValidPoint = { lat, lng, timestamp };
+        this.updateHud();
+      },
+
+      processSecondTick() {
+        if (!this.active || this.paused) return;
+        this.activeSeconds += 1;
+
+        const snk = state.sneakers.find(s => s.id === state.equippedSneakerId) || state.sneakers[0];
+        const snkType = GAME_CONFIG.SNEAKER_TYPES[snk.type] || GAME_CONFIG.SNEAKER_TYPES.Walker;
+        const stats = getSneakerTotalStats(snk);
+        const pet = state.pets.find(p => p.id === state.equippedPetId);
+
+        // Consume Energy (0.2 per 60 seconds = 0.003333 per sec)
+        const eCost = GAME_CONFIG.ENERGY_COST_PER_MINUTE / 60;
+        let hasEnergy = false;
+        if (!this.simMode && state.energy.current > 0) {
+          const actualUse = Math.min(state.energy.current, eCost);
+          state.energy.current = Number((state.energy.current - actualUse).toFixed(4));
+          this.energyConsumed += actualUse;
+          hasEnergy = true;
+        } else if (this.simMode) {
+          hasEnergy = true; // Sandbox simulation
+        }
+
+        // Calculate MKW reward if moving & has energy
+        if (hasEnergy && this.currentSpeedKmh >= 0.8) {
+          // Speed efficiency multiplier
+          let speedMult = 1.0;
+          if (this.currentSpeedKmh < snkType.minSpeed || this.currentSpeedKmh > snkType.maxSpeed) {
+            speedMult = 0.55; // Outside optimal speed window
+          }
+          // Durability penalty below 50%
+          const durRatio = snk.durability / snk.maxDurability;
+          const durMult = durRatio < 0.2 ? 0.3 : (durRatio < 0.5 ? 0.75 : 1.0);
+
+          const effFactor = 1 + (stats.Efficiency * 0.025);
+          const petMult = (pet && pet.bonusType === 'mkw') ? (1 + pet.bonusVal / 100) : 1.0;
+          const eventMult = 1.10; // Season 1 Sakura Bonus
+
+          const mkwPerMinute = (snkType.baseFactor / 5) * effFactor * speedMult * durMult * petMult * eventMult;
+          const earnedTick = mkwPerMinute / 60;
+
+          if (!this.simMode) {
+            const cap = getDailyMkwCap();
+            const remainingCap = Math.max(0, cap - state.stats.todayMkwEarned);
+            const actualMkw = Math.min(remainingCap, earnedTick);
+            this.mkwEarned += actualMkw;
+            state.stats.todayMkwEarned += actualMkw;
+          } else {
+            this.mkwEarned += earnedTick;
+          }
+        }
+
+        this.updateHud();
+      },
+
+      updateHud() {
+        document.getElementById('move-dist').textContent = this.distanceKm.toFixed(2);
+        document.getElementById('move-mkw').textContent = this.mkwEarned.toFixed(2);
+        document.getElementById('move-speed').textContent = this.currentSpeedKmh.toFixed(1);
+
+        const mins = String(Math.floor(this.activeSeconds / 60)).padStart(2, '0');
+        const secs = String(this.activeSeconds % 60).padStart(2, '0');
+        document.getElementById('move-duration').textContent = `${mins}:${secs}`;
+
+        document.getElementById('move-energy-used').textContent = this.energyConsumed.toFixed(1);
+        document.getElementById('move-energy-rem').textContent = state.energy.current.toFixed(1);
+
+        const kcal = Math.round(this.distanceKm * 62);
+        document.getElementById('move-kcal').textContent = kcal;
+
+        const avgSpeed = this.activeSeconds > 0 ? (this.distanceKm / (this.activeSeconds / 3600)) : 0;
+        document.getElementById('move-avg-speed').textContent = avgSpeed.toFixed(1);
+        document.getElementById('move-max-speed').textContent = this.maxSpeedKmh.toFixed(1);
+      }
+    };
+
+    function toggleSimulationMode() {
+      if (WalkTracker.active) {
+        showToast('運動計測中はモードを切り替えられません', 'amber');
+        return;
+      }
+      SoundFX.click();
+      WalkTracker.simMode = !WalkTracker.simMode;
+      const btn = document.getElementById('btn-sim-toggle');
+      const banner = document.getElementById('sim-mode-banner');
+      const badge = document.getElementById('move-mode-badge');
+
+      if (WalkTracker.simMode) {
+        btn.textContent = '🧪 テスト模擬: ON';
+        btn.className = 'px-2.5 py-1.5 rounded-xl text-[10px] font-bold border transition bg-amber-500/20 border-amber-400 text-amber-300';
+        banner.classList.remove('hidden');
+        badge.textContent = '🧪 SIMULATION (NOT RANKED)';
+        badge.className = 'px-2.5 py-1 rounded-lg bg-amber-950/90 border border-amber-400/50 text-[10px] font-bold text-amber-300 backdrop-blur-md';
+      } else {
+        btn.textContent = '🧪 テスト模擬: OFF';
+        btn.className = 'px-2.5 py-1.5 rounded-xl text-[10px] font-bold border transition bg-slate-900 border-slate-700 text-slate-300';
+        banner.classList.add('hidden');
+        badge.textContent = '🛰️ REAL GPS MODE';
+        badge.className = 'px-2.5 py-1 rounded-lg bg-emerald-950/90 border border-emerald-400/50 text-[10px] font-bold text-emerald-300 backdrop-blur-md';
+      }
+    }
+
+    function startWorkout() {
+      SoundFX.click();
+      WalkTracker.initMap();
+      WalkTracker.active = true;
+      WalkTracker.paused = false;
+      WalkTracker.coords = [];
+      WalkTracker.lastValidPoint = null;
+      WalkTracker.distanceKm = 0;
+      WalkTracker.activeSeconds = 0;
+      WalkTracker.currentSpeedKmh = 0;
+      WalkTracker.maxSpeedKmh = 0;
+      WalkTracker.mkwEarned = 0;
+      WalkTracker.energyConsumed = 0;
+      WalkTracker.lastLapKm = 0;
+      if (WalkTracker.polyline) WalkTracker.polyline.setLatLngs([]);
+
+      document.getElementById('walk-controls-idle').classList.add('hidden');
+      document.getElementById('walk-controls-active').classList.remove('hidden');
+      document.getElementById('btn-pause-resume').textContent = '⏸ 一時停止';
+
+      WalkTracker.timerInterval = setInterval(() => WalkTracker.processSecondTick(), 1000);
+
+      if (WalkTracker.simMode) {
+        // Simulated gentle jog around Imperial Palace / Park path
+        let simLat = 35.6812;
+        let simLng = 139.7671;
+        let angle = 0;
+        WalkTracker.handlePosition(simLat, simLng, 5, Date.now());
+        WalkTracker.simInterval = setInterval(() => {
+          if (!WalkTracker.active || WalkTracker.paused) return;
+          angle += 0.08;
+          // ~6.2 km/h step every 2 seconds (~3.4 meters)
+          simLat += Math.cos(angle) * 0.000031;
+          simLng += Math.sin(angle) * 0.000036;
+          WalkTracker.handlePosition(simLat, simLng, 5, Date.now());
+        }, 2000);
+        showToast('🧪 テストシミュレーション計測を開始しました', 'amber');
+      } else {
+        if (!navigator.geolocation) {
+          showGpsError('お使いのブラウザはGeolocation APIに対応していません。');
+          return;
+        }
+        WalkTracker.watchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            WalkTracker.handlePosition(
+              pos.coords.latitude,
+              pos.coords.longitude,
+              pos.coords.accuracy,
+              pos.timestamp
+            );
+          },
+          (err) => {
+            const msgMap = {
+              1: '位置情報の利用が拒否されました。ブラウザの設定から位置情報を許可してください。',
+              2: 'GPS信号を取得できませんでした。屋外へ移動して再度お試しください。',
+              3: '位置情報の取得がタイムアウトしました。'
+            };
+            showGpsError(msgMap[err.code] || 'GPSエラーが発生しました。');
+          },
+          { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+        );
+        showToast('🛰️ GPSウォーキング計測を開始しました！', 'emerald');
+      }
+    }
+
+    function showGpsError(msg) {
+      const box = document.getElementById('gps-error-box');
+      const txt = document.getElementById('gps-error-msg');
+      const dot = document.getElementById('gps-status-dot');
+      const st = document.getElementById('gps-status-text');
+      if (box && txt) {
+        txt.textContent = msg;
+        box.classList.remove('hidden');
+      }
+      if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+      if (st) st.textContent = 'GPS 取得エラー';
+    }
+
+    function togglePauseWorkout() {
+      SoundFX.click();
+      WalkTracker.paused = !WalkTracker.paused;
+      const btn = document.getElementById('btn-pause-resume');
+      if (WalkTracker.paused) {
+        btn.textContent = '▶ 再開する';
+        WalkTracker.currentSpeedKmh = 0;
+        showToast('⏸ 計測を一時停止しました', 'amber');
+      } else {
+        btn.textContent = '⏸ 一時停止';
+        WalkTracker.lastValidPoint = null; // Prevent jump after pause
+        showToast('▶ 計測を再開しました', 'emerald');
+      }
+      WalkTracker.updateHud();
+    }
+
+    function finishWorkout() {
+      WalkTracker.active = false;
+      clearInterval(WalkTracker.timerInterval);
+      clearInterval(WalkTracker.simInterval);
+      if (WalkTracker.watchId !== null) {
+        navigator.geolocation.clearWatch(WalkTracker.watchId);
+        WalkTracker.watchId = null;
+      }
+
+      document.getElementById('walk-controls-idle').classList.remove('hidden');
+      document.getElementById('walk-controls-active').classList.add('hidden');
+
+      const dist = Number(WalkTracker.distanceKm.toFixed(2));
+      const mkw = Number(WalkTracker.mkwEarned.toFixed(2));
+      const isSim = WalkTracker.simMode;
+
+      // XP & Progression Calculation
+      const pet = state.pets.find(p => p.id === state.equippedPetId);
+      const petXpMult = (pet && pet.bonusType === 'xp') ? (1 + pet.bonusVal / 100) : 1.0;
+      const earnedXp = Math.max(10, Math.round(dist * GAME_CONFIG.XP_PER_KM_BASE * petXpMult));
+
+      // Apply rewards
+      state.currencies.mkw += mkw;
+      grantXp(earnedXp);
+
+      if (pet) {
+        pet.xp += Math.round(dist * 50) + 10;
+        pet.intimacy = Math.min(100, pet.intimacy + 2);
+        if (pet.xp >= pet.lv * 100) {
+          pet.xp -= pet.lv * 100;
+          pet.lv += 1;
+        }
+      }
+
+      // Dungeon exploration charge (+25% per 0.5km)
+      state.dungeonProgress = Math.min(100, state.dungeonProgress + Math.round(dist * 60 + 15));
+
+      // Sneaker durability wear
+      const snk = state.sneakers.find(s => s.id === state.equippedSneakerId);
+      if (snk && dist > 0) {
+        const wear = Math.max(1, Math.round(dist * 3));
+        snk.durability = Math.max(0, snk.durability - wear);
+      }
+
+      // Separate Official Stats vs Simulation Stats!
+      if (!isSim) {
+        state.stats.totalOfficialKm = Number((state.stats.totalOfficialKm + dist).toFixed(2));
+        state.stats.todayKm = Number((state.stats.todayKm + dist).toFixed(2));
+        state.stats.totalWorkouts += 1;
+
+        // Update Missions
+        state.missions.daily.forEach(m => {
+          if (m.type === 'km') m.progress = Number((m.progress + dist).toFixed(2));
+        });
+      } else {
+        state.stats.totalSimulationKm = Number((state.stats.totalSimulationKm + dist).toFixed(2));
+      }
+
+      // Chest drop check (if moved >= 0.1 km and slot available)
+      const dropBox = document.getElementById('res-drop-box');
+      dropBox.classList.add('hidden');
+      if (dist >= 0.05 && state.chests.length < 4) {
+        const ranks = ['Wooden', 'Bronze', 'Silver', 'Gold'];
+        const droppedRank = dist >= 3 ? 'Gold' : (dist >= 1 ? 'Silver' : (dist >= 0.3 ? 'Bronze' : 'Wooden'));
+        state.chests.push({ id: 'ch_' + Date.now(), rank: droppedRank, unlockedAt: Date.now() });
+        dropBox.textContent = `🎁 探索中に【${droppedRank} 宝箱】を発見しました！WORLDタブで開封できます！`;
+        dropBox.classList.remove('hidden');
+      }
+
+      // Save Workout History
+      state.walkHistory.unshift({
+        id: 'wk_' + Date.now(),
+        date: new Date().toLocaleString('ja-JP'),
+        distKm: dist,
+        durationSec: WalkTracker.activeSeconds,
+        mkw: mkw,
+        xp: earnedXp,
+        mode: isSim ? 'SIMULATION' : 'REAL_GPS'
+      });
+      if (state.walkHistory.length > 50) state.walkHistory.pop();
+
+      // Populate Result Modal
+      const pill = document.getElementById('result-mode-pill');
+      pill.textContent = isSim ? '🧪 SIMULATION WORKOUT (未ランク対象)' : '🛰️ REAL GPS WORKOUT COMPLETE';
+      pill.className = isSim
+        ? 'inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold'
+        : 'inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold';
+
+      document.getElementById('res-dist').textContent = `${dist.toFixed(2)} km`;
+      const mins = String(Math.floor(WalkTracker.activeSeconds / 60)).padStart(2, '0');
+      const secs = String(WalkTracker.activeSeconds % 60).padStart(2, '0');
+      document.getElementById('res-time').textContent = `${mins}:${secs}`;
+      document.getElementById('res-mkw').textContent = `+${mkw.toFixed(2)}`;
+      document.getElementById('res-xp').textContent = `+${earnedXp} XP`;
+
+      SoundFX.coin();
+      StorageEngine.save();
+      renderAll();
+      openModal('modal-workout-result');
+    }
+
+    function recenterMap() {
+      SoundFX.click();
+      if (WalkTracker.map && WalkTracker.marker) {
+        WalkTracker.map.setView(WalkTracker.marker.getLatLng(), 16, { animate: true });
+      }
+    }
+
+    // -------------------- 7. INTERACTIONS & GAMEPLAY ACTIONS --------------------
+    const CHIBI_LINES = [
+      '今日も一歩ずつ進もう！✨',
+      'スニーカーの調子はバッチリだね！👟',
+      '無理せず自分のペースで歩こう🌿',
+      '新しいエリアに何があるかな？🗺️',
+      'キミと一緒だと冒険が楽しいよ！💚',
+      '宝箱が見つかる予感がする…！🧰'
+    ];
+
+    function interactWithCharacter(e) {
+      SoundFX.cuteChirp();
+      const mascot = document.getElementById('chibi-avatar-container');
+      const speech = document.getElementById('chibi-speech');
+      mascot.classList.remove('chibi-jump');
+      void mascot.offsetWidth;
+      mascot.classList.add('chibi-jump');
+
+      speech.textContent = CHIBI_LINES[Math.floor(Math.random() * CHIBI_LINES.length)];
+
+      // Spawn floating heart/sparkle particle
+      const stage = document.getElementById('character-stage');
+      const pop = document.createElement('div');
+      pop.className = 'particle-pop text-lg';
+      pop.textContent = ['✨', '💚', '🌟', '🐾'][Math.floor(Math.random() * 4)];
+      pop.style.left = `${40 + Math.random() * 20}%`;
+      pop.style.top = '45%';
+      stage.appendChild(pop);
+      setTimeout(() => pop.remove(), 900);
+
+      // Progress daily tap mission
+      const tapMission = state.missions.daily.find(m => m.type === 'tap');
+      if (tapMission && tapMission.progress < tapMission.target) {
+        tapMission.progress = 1;
+        StorageEngine.save();
+        renderHome();
+      }
+    }
+
+    function claimDailyLoginBonus() {
+      if (state.profile.loginClaimedToday) {
+        showToast('本日のログインボーナスは受取済みです！', 'sky');
+        return;
+      }
+      SoundFX.chest();
+      state.profile.loginClaimedToday = true;
+      const bonusMkw = 10 + Math.min(20, state.profile.streakDays);
+      state.currencies.mkw += bonusMkw;
+      grantXp(50);
+      showToast(`🎁 ログインボーナス獲得！ +${bonusMkw} MKW & +50 XP`, 'amber');
+      StorageEngine.save();
+      renderAll();
+    }
+
+    function openTreasureChest(chestId) {
+      const idx = state.chests.findIndex(c => c.id === chestId);
+      if (idx === -1) return;
+      const chest = state.chests[idx];
+      state.chests.splice(idx, 1);
+
+      SoundFX.chest();
+      const multMap = { Wooden: 1, Bronze: 1.8, Silver: 3, Gold: 5, Platinum: 8, Diamond: 12, Legendary: 20, Mythic: 35 };
+      const mult = multMap[chest.rank] || 1;
+      const mkwGain = Number((Math.random() * 8 * mult + 5 * mult).toFixed(1));
+      state.currencies.mkw += mkwGain;
+      state.materials['強化石'] = (state.materials['強化石'] || 0) + Math.ceil(mult);
+
+      let extraMsg = '';
+      if (Math.random() < 0.25) {
+        state.currencies.mkt = Number((state.currencies.mkt + 0.25 * mult).toFixed(2));
+        extraMsg = ` + ${(0.25 * mult).toFixed(2)} MKT!`;
+      }
+
+      const chestMission = state.missions.daily.find(m => m.type === 'chest');
+      if (chestMission) chestMission.progress += 1;
+
+      showToast(`🧰 ${chest.rank}宝箱を開封！ +${mkwGain} MKW & 強化石${extraMsg}`, 'amber');
+      StorageEngine.save();
+      renderAll();
+    }
+
+    function challengeDungeonBoss() {
+      if (state.dungeonProgress < 100) {
+        showToast('探索進捗が100%になるとボスに挑戦できます！', 'amber');
+        return;
+      }
+      SoundFX.levelUp();
+      state.dungeonProgress = 0;
+      const mkwReward = 25 + state.profile.level * 2;
+      const mktReward = 0.5;
+      state.currencies.mkw += mkwReward;
+      state.currencies.mkt = Number((state.currencies.mkt + mktReward).toFixed(2));
+      grantXp(150);
+      showToast(`⚔️ ボス討伐成功！ +${mkwReward} MKW & +${mktReward} MKT 獲得！`, 'emerald');
+      StorageEngine.save();
+      renderAll();
+    }
+
+    // Sneaker Upgrade & Stat Allocation
+    function levelUpSneaker(snkId) {
+      const snk = state.sneakers.find(s => s.id === snkId);
+      if (!snk) return;
+      const rObj = GAME_CONFIG.RARITIES.find(r => r.name === snk.rarity) || GAME_CONFIG.RARITIES[0];
+      if (snk.lv >= rObj.maxLv) {
+        showToast('現在レアリティの上限レベルに達しています', 'amber');
+        return;
+      }
+      const cost = snk.lv * 10;
+      if (state.currencies.mkw < cost) {
+        showToast(`MKWが不足しています (必要: ${cost} MKW)`, 'rose');
+        return;
+      }
+      SoundFX.levelUp();
+      state.currencies.mkw -= cost;
+      snk.lv += 1;
+      snk.freePoints += rObj.statPts;
+      showToast(`👟 ${snk.name} が Lv.${snk.lv} に強化されました！(+${rObj.statPts}pt)`, 'emerald');
+      StorageEngine.save();
+      renderAll();
+    }
+
+    function allocateStatPoint(snkId, statKey) {
+      const snk = state.sneakers.find(s => s.id === snkId);
+      if (!snk || snk.freePoints <= 0) return;
+      SoundFX.click();
+      snk.freePoints -= 1;
+      snk.addedStats[statKey] = (snk.addedStats[statKey] || 0) + 1;
+      StorageEngine.save();
+      renderInventory();
+    }
+
+    function repairSneaker(snkId) {
+      const snk = state.sneakers.find(s => s.id === snkId);
+      if (!snk || snk.durability >= snk.maxDurability) return;
+      const missing = snk.maxDurability - snk.durability;
+      const blacksmithLv = state.baseFacilities.blacksmith || 1;
+      const discount = Math.max(0.5, 1 - (blacksmithLv - 1) * 0.05);
+      const cost = Math.max(1, Number((missing * 0.2 * discount).toFixed(1)));
+      if (state.currencies.mkw < cost) {
+        showToast(`修理に必要なMKWが不足しています (${cost} MKW)`, 'rose');
+        return;
+      }
+      SoundFX.coin();
+      state.currencies.mkw -= cost;
+      snk.durability = snk.maxDurability;
+      showToast(`🔧 耐久度を100%に修理しました (-${cost} MKW)`, 'sky');
+      StorageEngine.save();
+      renderAll();
+    }
+
+    function craftRandomBoxSneaker() {
+      const cost = 50;
+      if (state.currencies.mkw < cost) {
+        showToast('新規クラフトには 50 MKW が必要です', 'rose');
+        return;
+      }
+      SoundFX.chest();
+      state.currencies.mkw -= cost;
+      const types = ['Walker', 'Jogger', 'Runner', 'Trainer', 'Explorer'];
+      const t = types[Math.floor(Math.random() * types.length)];
+      const roll = Math.random();
+      const rarity = roll > 0.92 ? 'Rare' : (roll > 0.65 ? 'Uncommon' : 'Common');
+      const newSnk = {
+        id: 'snk_' + Date.now(),
+        name: `ネオ・${t}`,
+        type: t,
+        rarity: rarity,
+        lv: 1,
+        durability: 100,
+        maxDurability: 100,
+        freePoints: 4,
+        locked: false,
+        baseStats: {
+          Efficiency: 8 + Math.floor(Math.random() * 8),
+          Luck: 6 + Math.floor(Math.random() * 8),
+          Durability: 8 + Math.floor(Math.random() * 6),
+          Comfort: 7 + Math.floor(Math.random() * 7),
+          Experience: 8 + Math.floor(Math.random() * 7),
+          Exploration: 6 + Math.floor(Math.random() * 8),
+          Fortune: 5 + Math.floor(Math.random() * 6),
+          Recovery: 6 + Math.floor(Math.random() * 6)
+        },
+        addedStats: { Efficiency:0, Luck:0, Durability:0, Comfort:0, Experience:0, Exploration:0, Fortune:0, Recovery:0 },
+        gems: [null, null]
+      };
+      state.sneakers.push(newSnk);
+      state.selectedSneakerId = newSnk.id;
+      showToast(`✨ [${rarity}] ${newSnk.name} をクラフトしました！最大エナジー増加！`, 'emerald');
+      StorageEngine.save();
+      renderAll();
+    }
+
+    function equipSneaker(snkId) {
+      SoundFX.click();
+      state.equippedSneakerId = snkId;
+      state.selectedSneakerId = snkId;
+      showToast('👟 メインスニーカーを変更しました', 'emerald');
+      StorageEngine.save();
+      renderAll();
+    }
+
+    function toggleLockSneaker(snkId) {
+      const snk = state.sneakers.find(s => s.id === snkId);
+      if (!snk) return;
+      SoundFX.click();
+      snk.locked = !snk.locked;
+      StorageEngine.save();
+      renderInventory();
+    }
+
+    function socketGemToSneaker(snkId, slotIdx) {
+      const snk = state.sneakers.find(s => s.id === snkId);
+      if (!snk) return;
+      if (snk.gems[slotIdx]) {
+        // Unequip gem back to inventory
+        state.gems.push(snk.gems[slotIdx]);
+        snk.gems[slotIdx] = null;
+        SoundFX.click();
+        showToast('💎 ジェムを取り外しました', 'sky');
+      } else {
+        if (state.gems.length === 0) {
+          showToast('装着できる空きジェムがありません', 'amber');
+          return;
+        }
+        snk.gems[slotIdx] = state.gems.shift();
+        SoundFX.coin();
+        showToast(`💎 ${snk.gems[slotIdx].color}ジェムを装着しました！`, 'emerald');
+      }
+      StorageEngine.save();
+      renderInventory();
+    }
+
+    function claimMission(missionId, category = 'daily') {
+      const list = category === 'daily' ? state.missions.daily : state.missions.longTerm;
+      const m = list.find(item => item.id === missionId);
+      if (!m || m.claimed) return;
+
+      const currentVal = category === 'daily' ? m.progress : state.stats.totalOfficialKm;
+      if (currentVal < m.target) return;
+
+      SoundFX.coin();
+      m.claimed = true;
+      if (m.rewardMkw) state.currencies.mkw += m.rewardMkw;
+      if (m.rewardMkt) state.currencies.mkt = Number((state.currencies.mkt + m.rewardMkt).toFixed(2));
+      if (m.rewardXp) grantXp(m.rewardXp);
+
+      showToast(`🎯 ミッション報酬獲得！ +${m.rewardMkw || 0} MKW`, 'emerald');
+      StorageEngine.save();
+      renderAll();
+    }
+
+    function upgradeFacility(facId) {
+      const fac = GAME_CONFIG.BASE_FACILITIES.find(f => f.id === facId);
+      if (!fac) return;
+      const curLv = state.baseFacilities[facId] || 1;
+      const cost = fac.baseCost * curLv;
+      if (state.currencies.mkw < cost) {
+        showToast(`建設資金が不足しています (${cost} MKW)`, 'rose');
+        return;
+      }
+      SoundFX.levelUp();
+      state.currencies.mkw -= cost;
+      state.baseFacilities[facId] = curLv + 1;
+      showToast(`🏰 ${fac.name} が Lv.${curLv + 1} にアップグレード！`, 'emerald');
+      StorageEngine.save();
+      renderAll();
+    }
+
+    // -------------------- 8. UI RENDERING & NAVIGATION --------------------
+    let currentTab = 'home';
+    let currentMenuPanel = 'missions';
+    let currentInvSub = 'sneakers';
+
+    function switchTab(tabName, subTarget = null) {
+      SoundFX.click();
+      currentTab = tabName;
+      ['home', 'move', 'world', 'inventory', 'menu'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          navBtn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-400 bg-emerald-500/15 shadow-[0_0_15px_rgba(16,185,129,0.2)] transition';
+        } else {
+          navBtn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition';
+        }
+      });
+
+      if (tabName === 'move') {
+        WalkTracker.initMap();
+      } else if (tabName === 'inventory') {
+        if (subTarget) switchInvSub(subTarget);
+        renderInventory();
+      } else if (tabName === 'world') {
+        renderWorld();
+      } else if (tabName === 'menu') {
+        if (subTarget) currentMenuPanel = subTarget;
+        renderMenuPanel();
+      } else {
+        renderHome();
+      }
+    }
+
+    function switchInvSub(sub) {
+      currentInvSub = sub;
+      ['sneakers', 'pets', 'items'].forEach(s => {
+        document.getElementById(`inv-view-${s}`).classList.toggle('hidden', s !== sub);
+        const btn = document.getElementById(`inv-sub-${s}`);
+        btn.className = s === sub
+          ? 'py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition'
+          : 'py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+      });
+      renderInventory();
+    }
+
+    function switchMenuPanel(panel) {
+      SoundFX.click();
+      currentMenuPanel = panel;
+      renderMenuPanel();
+    }
+
+    function renderHome() {
+      // Header
+      document.getElementById('header-name').textContent = state.profile.name;
+      document.getElementById('header-rank').textContent = GAME_CONFIG.RANKS[state.profile.rankIndex] || 'F';
+      document.getElementById('header-lv').textContent = `Lv.${state.profile.level}`;
+      const reqXp = getRequiredXp(state.profile.level);
+      document.getElementById('header-xp-bar').style.width = `${Math.min(100, (state.profile.xp / reqXp) * 100)}%`;
+      document.getElementById('header-mkt').textContent = state.currencies.mkt.toFixed(2);
+      document.getElementById('header-mkw').textContent = state.currencies.mkw.toFixed(1);
+
+      // Energy
+      const maxE = getMaxEnergy();
+      document.getElementById('home-energy-val').textContent = state.energy.current.toFixed(1);
+      document.getElementById('home-energy-max').textContent = maxE.toFixed(1);
+      document.getElementById('home-energy-bar').style.width = `${Math.min(100, (state.energy.current / maxE) * 100)}%`;
+
+      // Zone & Streak
+      const unlockedZones = GAME_CONFIG.WORLD_ZONES.filter(z => state.stats.totalOfficialKm >= z.reqKm);
+      const latestZone = unlockedZones[unlockedZones.length - 1] || GAME_CONFIG.WORLD_ZONES[0];
+      document.getElementById('home-current-zone').textContent = latestZone.name;
+      document.getElementById('home-streak').textContent = `${state.profile.streakDays}日`;
+
+      const loginBtn = document.getElementById('btn-login-bonus');
+      const loginLbl = document.getElementById('login-bonus-label');
+      if (state.profile.loginClaimedToday) {
+        loginBtn.className = 'px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 font-bold text-xs flex items-center gap-1';
+        loginLbl.textContent = '受取済';
+      } else {
+        loginBtn.className = 'relative px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/25 active:scale-95 transition flex items-center gap-1';
+        loginLbl.textContent = 'ログイン報酬';
+      }
+
+      // Equipped Pet & Sneaker
+      const pet = state.pets.find(p => p.id === state.equippedPetId) || state.pets[0];
+      if (pet) {
+        document.getElementById('home-pet-svg').innerHTML = SVG_ART.pet(pet.kind);
+        document.getElementById('home-pet-name').textContent = pet.name;
+        document.getElementById('home-pet-lv').textContent = `Lv.${pet.lv} 親密${pet.intimacy}`;
+      }
+
+      const snk = state.sneakers.find(s => s.id === state.equippedSneakerId) || state.sneakers[0];
+      if (snk) {
+        const tInfo = GAME_CONFIG.SNEAKER_TYPES[snk.type] || GAME_CONFIG.SNEAKER_TYPES.Walker;
+        document.getElementById('home-sneaker-svg').innerHTML = SVG_ART.sneaker(snk.type, snk.rarity);
+        document.getElementById('home-sneaker-rarity').textContent = snk.rarity;
+        document.getElementById('home-sneaker-name').textContent = snk.name;
+        document.getElementById('home-sneaker-lv').textContent = `Lv.${snk.lv}`;
+        document.getElementById('home-sneaker-speed').textContent = `適正 ${tInfo.minSpeed.toFixed(1)}–${tInfo.maxSpeed.toFixed(1)} km/h`;
+        document.getElementById('home-sneaker-durability').textContent = `${snk.durability}/${snk.maxDurability}`;
+        document.getElementById('move-pace-zone').textContent = `適正速度: ${tInfo.minSpeed.toFixed(1)} - ${tInfo.maxSpeed.toFixed(1)} km/h`;
+      }
+
+      // Telemetry
+      document.getElementById('home-today-dist').textContent = state.stats.todayKm.toFixed(2);
+      document.getElementById('home-total-dist').textContent = `${state.stats.totalOfficialKm.toFixed(2)} km`;
+      const cap = getDailyMkwCap();
+      document.getElementById('home-today-mkw').textContent = state.stats.todayMkwEarned.toFixed(2);
+      document.getElementById('home-daily-cap').textContent = cap.toFixed(1);
+      document.getElementById('home-cap-bar').style.width = `${Math.min(100, (state.stats.todayMkwEarned / cap) * 100)}%`;
+
+      // Daily Missions Preview (Top 2)
+      const prevEl = document.getElementById('home-missions-preview');
+      prevEl.innerHTML = state.missions.daily.slice(0, 2).map(m => {
+        const done = m.progress >= m.target;
+        return `
+          <div class="bg-slate-950/70 rounded-xl p-2.5 flex items-center justify-between gap-2 border border-slate-800/80">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-200 truncate">${m.title}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">進捗: ${Math.min(m.target, m.progress)} / ${m.target} • 報酬: <span class="text-sky-300 font-bold">${m.rewardMkw} MKW</span></div>
+            </div>
+            ${m.claimed
+              ? `<span class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 text-slate-500 text-[10px] font-bold">達成済</span>`
+              : done
+                ? `<button onclick="claimMission('${m.id}','daily')" class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-[10px] font-black animate-bounce">受取</button>`
+                : `<span class="shrink-0 text-[10px] text-slate-500 font-display">${Math.round((m.progress / m.target) * 100)}%</span>`
+            }
+          </div>`;
+      }).join('');
+    }
+
+    function renderWorld() {
+      // Chest Slots
+      document.getElementById('chest-slot-count').textContent = `${state.chests.length}/4`;
+      const slotsEl = document.getElementById('chest-slots-grid');
+      let slotsHtml = '';
+      for (let i = 0; i < 4; i++) {
+        const ch = state.chests[i];
+        if (ch) {
+          slotsHtml += `
+            <button onclick="openTreasureChest('${ch.id}')" class="p-2 rounded-xl bg-gradient-to-b from-amber-500/25 to-slate-900 border border-amber-400/60 flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+              <span class="text-2xl">🎁</span>
+              <span class="text-[10px] font-display font-bold text-amber-300">${ch.rank}</span>
+              <span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 font-black">開封する</span>
+            </button>`;
+        } else {
+          slotsHtml += `
+            <div class="p-2 rounded-xl bg-slate-950/60 border border-dashed border-slate-700 flex flex-col items-center justify-center gap-1 h-20">
+              <span class="text-sm text-slate-600">＋</span>
+              <span class="text-[9px] text-slate-600">空きスロット</span>
+            </div>`;
+        }
+      }
+      slotsEl.innerHTML = slotsHtml;
+
+      // Dungeon Progress
+      document.getElementById('dungeon-progress-text').textContent = state.dungeonProgress >= 100
+        ? '100% (挑戦可能!)'
+        : `${state.dungeonProgress}% (歩行で充電)`;
+      document.getElementById('dungeon-progress-bar').style.width = `${state.dungeonProgress}%`;
+
+      // World Zones
+      const unlockedCount = GAME_CONFIG.WORLD_ZONES.filter(z => state.stats.totalOfficialKm >= z.reqKm).length;
+      document.getElementById('world-unlocked-count').textContent = `${unlockedCount} / ${GAME_CONFIG.WORLD_ZONES.length}`;
+
+      document.getElementById('world-zones-list').innerHTML = GAME_CONFIG.WORLD_ZONES.map(z => {
+        const unlocked = state.stats.totalOfficialKm >= z.reqKm;
+        return `
+          <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-3 ${unlocked ? 'border-emerald-500/35' : 'opacity-60'}">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-display font-bold px-2 py-0.5 rounded ${unlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">AREA ${z.id}</span>
+                <h4 class="text-sm font-bold text-white">${z.name}</h4>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">${z.desc}</p>
+              <div class="text-[10px] text-sky-300 mt-1">ドロップ: ${z.drops}</div>
+            </div>
+            <div class="shrink-0 text-right">
+              ${unlocked
+                ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">探索解放済</span>`
+                : `<div class="text-[10px] text-slate-400">解放条件</div><div class="font-display font-bold text-xs text-amber-300">${z.reqKm} km</div>`
+              }
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderInventory() {
+      // Selected Sneaker Panel
+      const snk = state.sneakers.find(s => s.id === state.selectedSneakerId) || state.sneakers[0];
+      const stats = getSneakerTotalStats(snk);
+      const tInfo = GAME_CONFIG.SNEAKER_TYPES[snk.type] || GAME_CONFIG.SNEAKER_TYPES.Walker;
+      const lvCost = snk.lv * 10;
+      const isEquipped = snk.id === state.equippedSneakerId;
+
+      document.getElementById('selected-sneaker-panel').innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-16 h-16 rounded-2xl bg-slate-950 border-2 rarity-${snk.rarity} p-1.5 flex items-center justify-center">
+              ${SVG_ART.sneaker(snk.type, snk.rarity)}
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-display font-bold px-2 py-0.5 rounded bg-slate-800 text-emerald-300">${snk.rarity}</span>
+                <span class="text-[10px] text-slate-400">${tInfo.label}</span>
+              </div>
+              <h3 class="text-base font-black text-white mt-0.5">${snk.name}</h3>
+              <div class="text-xs text-slate-300 mt-0.5">
+                <span class="font-display font-bold text-emerald-400">Lv.${snk.lv}</span> • 耐久 <span class="font-display text-sky-300">${snk.durability}/${snk.maxDurability}</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="toggleLockSneaker('${snk.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs" title="誤操作保護ロック">
+            ${snk.locked ? '🔒 保護中' : '🔓 未保護'}
+          </button>
+        </div>
+
+        <!-- Gem Sockets -->
+        <div class="flex items-center justify-between bg-slate-950/75 rounded-xl p-2.5">
+          <span class="text-[11px] font-bold text-slate-300">ジェムスロット (タップで着脱):</span>
+          <div class="flex items-center gap-2">
+            ${[0, 1].map(idx => {
+              const g = snk.gems[idx];
+              return `<button onclick="socketGemToSneaker('${snk.id}', ${idx})" class="px-2.5 py-1 rounded-lg border text-[10px] font-bold ${g ? 'bg-sky-500/20 border-sky-400 text-sky-200' : 'bg-slate-900 border-dashed border-slate-700 text-slate-500'}">
+                ${g ? `💎 ${g.color}(+${g.bonus})` : '＋ 空き'}
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- 8 RPG Stats Grid -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold text-slate-300">装備ステータス</span>
+            <span class="text-[11px] font-bold ${snk.freePoints > 0 ? 'text-amber-300 animate-pulse' : 'text-slate-500'}">未割振ポイント: ${snk.freePoints} pt</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            ${Object.entries(stats).map(([k, val]) => `
+              <div class="bg-slate-950/80 rounded-xl px-2.5 py-1.5 flex items-center justify-between">
+                <span class="text-[11px] text-slate-300">${k}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-display font-bold text-xs text-white">${val}</span>
+                  ${snk.freePoints > 0 ? `<button onclick="allocateStatPoint('${snk.id}','${k}')" class="w-5 h-5 rounded bg-emerald-500 text-slate-950 font-black text-xs leading-none">+</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button onclick="levelUpSneaker('${snk.id}')" class="py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-[11px] active:scale-95 transition">
+            ⬆️ 強化 (${lvCost} MKW)
+          </button>
+          <button onclick="repairSneaker('${snk.id}')" class="py-2.5 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-200 font-bold text-[11px] active:scale-95 transition">
+            🔧 耐久修理
+          </button>
+          <button onclick="equipSneaker('${snk.id}')" ${isEquipped ? 'disabled' : ''} class="py-2.5 rounded-xl font-bold text-[11px] transition ${isEquipped ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 text-slate-950 font-black active:scale-95'}">
+            ${isEquipped ? '✓ 装備中' : '👟 装備する'}
+          </button>
+        </div>
+      `;
+
+      // Sneakers Grid
+      document.getElementById('sneakers-grid').innerHTML = state.sneakers.map(s => {
+        const sel = s.id === state.selectedSneakerId;
+        const eq = s.id === state.equippedSneakerId;
+        return `
+          <div onclick="state.selectedSneakerId='${s.id}'; renderInventory();" class="glass-card rounded-2xl p-2.5 cursor-pointer border-2 ${sel ? 'border-emerald-400' : 'border-slate-800'} transition">
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] font-display font-bold text-slate-400">${s.rarity}</span>
+              ${eq ? `<span class="text-[9px] px-1.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">EQUIPPED</span>` : ''}
+            </div>
+            <div class="w-12 h-10 mx-auto my-1">${SVG_ART.sneaker(s.type, s.rarity)}</div>
+            <div class="text-xs font-bold text-white truncate">${s.name}</div>
+            <div class="text-[10px] text-slate-400 font-display">Lv.${s.lv} • 耐久${s.durability}%</div>
+          </div>`;
+      }).join('');
+
+      // Pets List
+      document.getElementById('pets-list').innerHTML = state.pets.map(p => {
+        const eq = p.id === state.equippedPetId;
+        return `
+          <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-14 rounded-2xl bg-slate-950 border border-purple-400/40 p-1.5">${SVG_ART.pet(p.kind)}</div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold">${p.rarity}</span>
+                  <h4 class="text-sm font-bold text-white">${p.name}</h4>
+                </div>
+                <div class="text-xs text-slate-300 mt-0.5">Lv.${p.lv} • 親密度 ${p.intimacy}/100</div>
+                <div class="text-[11px] text-emerald-400 mt-0.5">固有スキル: ${p.bonusType.toUpperCase()} +${p.bonusVal}%</div>
+              </div>
+            </div>
+            <button onclick="state.equippedPetId='${p.id}'; StorageEngine.save(); renderAll();" class="px-3 py-2 rounded-xl text-xs font-bold ${eq ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-purple-500 text-white'}">
+              ${eq ? '同行中' : '同行させる'}
+            </button>
+          </div>`;
+      }).join('');
+
+      // Gems & Materials
+      document.getElementById('gems-grid').innerHTML = state.gems.length
+        ? state.gems.map(g => `
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-300">💎 ${g.color} Lv.${g.lv}</span>
+            <span class="text-[10px] text-slate-400">${g.stat} +${g.bonus}</span>
+          </div>`).join('')
+        : '<div class="col-span-2 text-xs text-slate-500">空きジェムはありません（装備に装着中）</div>';
+
+      document.getElementById('materials-grid').innerHTML = Object.entries(state.materials).map(([name, qty]) => `
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-center">
+          <div class="text-xs font-bold text-white">${name}</div>
+          <div class="font-display font-bold text-sm text-emerald-400 mt-0.5">×${qty}</div>
+        </div>`).join('');
+    }
+
+    function renderMenuPanel() {
+      const box = document.getElementById('menu-subpanel-container');
+
+      if (currentMenuPanel === 'missions') {
+        box.innerHTML = `
+          <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+            <h3 class="text-xs font-bold text-emerald-300">📅 デイリーミッション (毎日リセット)</h3>
+            ${state.missions.daily.map(m => {
+              const done = m.progress >= m.target;
+              return `
+                <div class="bg-slate-950/75 rounded-xl p-3 flex items-center justify-between gap-2 border border-slate-800">
+                  <div>
+                    <div class="text-xs font-bold text-white">${m.title}</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">進捗: ${Math.min(m.target, m.progress)} / ${m.target} • 報酬: ${m.rewardMkw} MKW + ${m.rewardXp} XP</div>
+                  </div>
+                  ${m.claimed
+                    ? `<span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-500 text-[10px] font-bold">受取済</span>`
+                    : done
+                      ? `<button onclick="claimMission('${m.id}','daily')" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-black">受取</button>`
+                      : `<span class="text-xs font-display text-slate-500">${Math.round((m.progress / m.target) * 100)}%</span>`
+                  }
+                </div>`;
+            }).join('')}
+          </div>
+          <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+            <h3 class="text-xs font-bold text-amber-300">🏅 長期マイルストーン実績</h3>
+            ${state.missions.longTerm.map(m => {
+              const cur = state.stats.totalOfficialKm;
+              const done = cur >= m.target;
+              return `
+                <div class="bg-slate-950/75 rounded-xl p-3 flex items-center justify-between gap-2 border border-slate-800">
+                  <div>
+                    <div class="text-xs font-bold text-white">${m.title}</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">公式累計: ${Math.min(m.target, cur).toFixed(1)} / ${m.target} km • 報酬: ${m.rewardMkw} MKW + ${m.rewardMkt} MKT</div>
+                  </div>
+                  ${m.claimed
+                    ? `<span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-500 text-[10px] font-bold">達成済</span>`
+                    : done
+                      ? `<button onclick="claimMission('${m.id}','longTerm')" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black">受取</button>`
+                      : `<span class="text-xs font-display text-slate-500">${Math.min(100, Math.round((cur / m.target) * 100))}%</span>`
+                  }
+                </div>`;
+            }).join('')}
+          </div>`;
+        return;
+      }
+
+      if (currentMenuPanel === 'base') {
+        box.innerHTML = `
+          <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-white">🏰 冒険拠点開発 (街づくり)</h3>
+              <span class="text-[10px] text-emerald-400">施設強化で永続ボーナス</span>
+            </div>
+            <div class="grid grid-cols-1 gap-2">
+              ${GAME_CONFIG.BASE_FACILITIES.map(f => {
+                const lv = state.baseFacilities[f.id] || 1;
+                const cost = f.baseCost * lv;
+                return `
+                  <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                      <span class="text-2xl">${f.icon}</span>
+                      <div>
+                        <div class="text-xs font-bold text-white">${f.name} <span class="text-emerald-400 font-display">Lv.${lv}</span></div>
+                        <div class="text-[10px] text-slate-400">${f.desc}</div>
+                      </div>
+                    </div>
+                    <button onclick="upgradeFacility('${f.id}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-bold active:scale-95 transition">
+                      強化 (${cost} MKW)
+                    </button>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (currentMenuPanel === 'ranking') {
+        const cpuRows = [
+          { name: 'CPU_ValhallaWalker', km: 42.5, rank: 'A' },
+          { name: 'CPU_SakuraRunner',   km: 28.0, rank: 'B' },
+          { name: 'CPU_EmeraldStep',    km: 14.2, rank: 'C' },
+          { name: `${state.profile.name} (あなた)`, km: state.stats.totalOfficialKm, rank: GAME_CONFIG.RANKS[state.profile.rankIndex], isMe: true },
+          { name: 'CPU_NoviceHiker',    km: 0.5,  rank: 'F' }
+        ].sort((a, b) => b.km - a.km);
+
+        box.innerHTML = `
+          <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-amber-300">🏆 リーグランキング</h3>
+              <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold">模擬ランキング (CPUデータ)</span>
+            </div>
+            <p class="text-[10px] text-slate-400">※ バックエンド未接続のためCPUサンプルデータとの模擬リーグを表示しています。シミュレーションモードの距離は反映されません。</p>
+            <div class="space-y-1.5">
+              ${cpuRows.map((r, i) => `
+                <div class="p-2.5 rounded-xl flex items-center justify-between ${r.isMe ? 'bg-emerald-500/20 border border-emerald-400' : 'bg-slate-950/80 border border-slate-800'}">
+                  <div class="flex items-center gap-2.5">
+                    <span class="font-display font-black text-xs w-5 text-center ${i === 0 ? 'text-amber-300' : 'text-slate-400'}">#${i + 1}</span>
+                    <span class="text-xs font-bold text-white">${escapeHtml(r.name)}</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] px-1.5 rounded bg-slate-800 text-amber-300 font-display">${r.rank}</span>
+                    <span class="font-display font-bold text-xs text-sky-300">${r.km.toFixed(2)} km</span>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (currentMenuPanel === 'market') {
+        box.innerHTML = `
+          <div class="glass-card rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-sky-300">⚖️ ゲーム内模擬マーケット</h3>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 text-[9px] font-bold">模擬マーケットプレイス</span>
+            </div>
+            <p class="text-[10px] text-slate-400">※ 現在はシステム供給の模擬ショップとして動作しています。プレイヤー間P2P取引は本番サーバー接続時に解放されます。</p>
+            <div class="space-y-2">
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold text-white">💎 レッドジェム Lv.1 (Efficiency +4)</div>
+                  <div class="text-[10px] text-slate-400">手数料: 0% (システム供給)</div>
+                </div>
+                <button onclick="buySimulatedItem('gem', 35)" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-black text-xs active:scale-95 transition">35 MKW 購入</button>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold text-white">🧰 Silver 宝箱 (即時受取)</div>
+                  <div class="text-[10px] text-slate-400">高確率で強化石・MKWが出現</div>
+                </div>
+                <button onclick="buySimulatedItem('chest', 40)" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs active:scale-95 transition">40 MKW 購入</button>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (currentMenuPanel === 'guild') {
+        box.innerHTML = `
+          <div class="glass-card rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">🛡️ 冒険者ギルド</h3>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">Lv.30 解放 / オンライン待機中</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              ギルドメンバー全員の有効歩行距離を合算して共同レイドボスや週間ギルド報酬に挑む協力システムです。オンラインマルチプレイ機能は本番バックエンド接続時に正式稼働します。
+            </p>
+          </div>`;
+        return;
+      }
+
+      if (currentMenuPanel === 'wallet') {
+        box.innerHTML = `
+          <div class="glass-card rounded-2xl p-4 space-y-3 border-amber-500/30">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-amber-300">👛 Web3 ウォレット連携構造</h3>
+              <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">テストモード / 未実装プレビュー</span>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              将来的に MetaMask 等のEVM互換ウォレット（Soneium等）と安全に接続可能な設計を採用しています。<br/>
+              <strong class="text-rose-300">セキュリティ方針:</strong> アプリ内で秘密鍵やシードフレーズの入力・保存を求めることは一切ありません。本物の暗号資産トークンはスマートコントラクト監査後に別途実装されます。
+            </p>
+            <div class="bg-slate-950/90 rounded-xl p-3 text-xs space-y-1 border border-slate-800">
+              <div class="flex justify-between"><span class="text-slate-400">接続状態:</span><span class="text-slate-300">未接続 (オフライン模擬資産モード)</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">ゲーム内模擬 MKT:</span><span class="text-amber-300 font-display font-bold">${state.currencies.mkt.toFixed(2)} MKT</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">ゲーム内模擬 MKW:</span><span class="text-sky-300 font-display font-bold">${state.currencies.mkw.toFixed(2)} MKW</span></div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (currentMenuPanel === 'history') {
+        box.innerHTML = `
+          <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+            <h3 class="text-xs font-bold text-white">📊 ウォーキング運動履歴 (直近50件)</h3>
+            ${state.walkHistory.length === 0
+              ? '<p class="text-xs text-slate-400 py-4 text-center">まだ運動履歴がありません。MOVEタブから歩いてみましょう！</p>'
+              : state.walkHistory.map(w => `
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between text-xs">
+                  <div>
+                    <div class="font-bold text-white">${w.distKm.toFixed(2)} km <span class="text-[10px] font-normal text-slate-400">(${Math.floor(w.durationSec/60)}分${w.durationSec%60}秒)</span></div>
+                    <div class="text-[10px] text-slate-500">${w.date} • ${w.mode === 'SIMULATION' ? '🧪模擬' : '🛰️GPS'}</div>
+                  </div>
+                  <div class="text-right font-display">
+                    <div class="text-sky-300 font-bold">+${w.mkw.toFixed(2)} MKW</div>
+                    <div class="text-[10px] text-emerald-400">+${w.xp} XP</div>
+                  </div>
+                </div>`).join('')
+            }
+          </div>`;
+        return;
+      }
+
+      // Settings & Backup
+      box.innerHTML = `
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-white">⚙️ 設定・データ保護バックアップ</h3>
+
+          <div class="flex items-center justify-between py-2 border-b border-slate-800 text-xs">
+            <span>効果音 (Web Audio シンセ)</span>
+            <button onclick="toggleSound()" class="px-3 py-1 rounded-lg bg-slate-800 text-emerald-400 font-bold">${SoundFX.enabled ? 'ON' : 'OFF'}</button>
+          </div>
+
+          <div class="flex items-center justify-between py-2 border-b border-slate-800 text-xs">
+            <span>アニメーション軽減モード</span>
+            <button onclick="toggleReducedMotion()" class="px-3 py-1 rounded-lg bg-slate-800 text-sky-300 font-bold">${state.settings.reducedMotion ? 'ON' : 'OFF'}</button>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <div class="text-xs font-bold text-emerald-300">💾 セーブデータ管理 (IndexedDB)</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="exportSaveJson()" class="py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-bold active:scale-95 transition">
+                📤 JSONエクスポート
+              </button>
+              <label class="py-2.5 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-300 text-xs font-bold text-center cursor-pointer active:scale-95 transition">
+                📥 JSONインポート
+                <input type="file" accept=".json" onchange="importSaveJson(event)" class="hidden" />
+              </label>
+            </div>
+            <button onclick="requestResetData()" class="w-full py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold mt-2 active:scale-95 transition">
+              🗑️ セーブデータ初期化 (二重確認)
+            </button>
+          </div>
+
+          <div class="space-y-2 pt-1"><button type="button" class="pwa-install" onclick="installMktApp()">📲 アプリのインストール方法</button><p class="text-[10px] text-slate-400">端末内保存です。別端末への移行やブラウザデータ削除の前はJSONをバックアップしてください。</p></div>
+          <!-- Roadmap Status -->
+          <div class="bg-slate-950/80 rounded-xl p-3 text-[10px] text-slate-400 space-y-1">
+            <div class="font-bold text-slate-200">🛠️ 開発フェーズ進捗状況:</div>
+            <div>✅ Phase 1: ホーム・GPSウォーキング・報酬・エナジー・自動セーブ</div>
+            <div>✅ Phase 2/3基礎: 装備強化・ジェム・ペット・12エリア・宝箱・ボス</div>
+            <div>✅ Phase 4基礎: 模擬ランキング・拠点開発・模擬マーケット・JSONバックアップ</div>
+            <div>✅ PWA対応 / ⏳ 本番クラウド認証・Web3監査実装は未実装</div>
+          </div>
+        </div>`;
+    }
+
+    function buySimulatedItem(kind, cost) {
+      if (state.currencies.mkw < cost) {
+        showToast('MKWが不足しています', 'rose');
+        return;
+      }
+      if (kind === 'chest' && state.chests.length >= 4) {
+        showToast('宝箱スロットがいっぱいです', 'amber');
+        return;
+      }
+      SoundFX.coin();
+      state.currencies.mkw -= cost;
+      if (kind === 'gem') {
+        state.gems.push({ id: 'gem_' + Date.now(), color: 'レッド', stat: 'Efficiency', lv: 1, bonus: 4 });
+        showToast('💎 レッドジェム Lv.1 を購入しました！', 'emerald');
+      } else {
+        state.chests.push({ id: 'ch_' + Date.now(), rank: 'Silver', unlockedAt: Date.now() });
+        showToast('🧰 Silver 宝箱を購入しました！WORLDタブで開封できます', 'amber');
+      }
+      StorageEngine.save();
+      renderAll();
+    }
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      state.settings.soundEnabled = SoundFX.enabled;
+      document.getElementById('sound-icon').textContent = SoundFX.enabled ? '🔊' : '🔇';
+      if (SoundFX.enabled) SoundFX.click();
+      StorageEngine.save();
+      if (currentTab === 'menu') renderMenuPanel();
+    }
+
+    function toggleReducedMotion() {
+      state.settings.reducedMotion = !state.settings.reducedMotion;
+      document.body.classList.toggle('reduced-motion', state.settings.reducedMotion);
+      StorageEngine.save();
+      renderMenuPanel();
+    }
+
+    function exportSaveJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mkt_world_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('📤 バックアップJSONを書き出しました', 'emerald');
+    }
+
+    function importSaveJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.profile || !parsed.currencies) throw new Error('Invalid format');
+          state = parsed;
+          await StorageEngine.save();
+          renderAll();
+          showToast('📥 セーブデータを復元しました！', 'emerald');
+        } catch (err) {
+          showToast('無効なバックアップファイルです', 'rose');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    let resetConfirmStep = 0;
+    async function requestResetData() {
+      if (resetConfirmStep === 0) {
+        resetConfirmStep = 1;
+        showToast('⚠️ 本当に初期化しますか？もう一度押すと全データが消去されます', 'rose');
+        setTimeout(() => { resetConfirmStep = 0; }, 5000);
+        return;
+      }
+      resetConfirmStep = 0;
+      try { localStorage.removeItem('MKT_WORLD_BACKUP_MIRROR'); } catch (e) {}
+      state = createDefaultState();
+      await StorageEngine.save();
+      location.reload();
+    }
+
+    function showCurrencyInfo(code) {
+      SoundFX.click();
+      if (code === 'MKT') {
+        showToast('🪙 MKT COIN: 希少ガバナンス模擬通貨。実績・ボス討伐等で獲得！', 'amber');
+      } else {
+        showToast('🪙 MKW COIN: 日常ユーティリティ模擬通貨。ウォーキングで獲得！', 'sky');
+      }
+    }
+
+    function showToast(message, tone = 'emerald') {
+      const container = document.getElementById('toast-container');
+      const toneMap = {
+        emerald: 'bg-emerald-950/95 border-emerald-400 text-emerald-100',
+        sky:     'bg-sky-950/95 border-sky-400 text-sky-100',
+        amber:   'bg-amber-950/95 border-amber-400 text-amber-100',
+        rose:    'bg-rose-950/95 border-rose-400 text-rose-100'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-2xl border shadow-2xl text-xs font-bold backdrop-blur-xl transition-all duration-300 ${toneMap[tone] || toneMap.emerald}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function openModal(id) {
+      SoundFX.click();
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) {
+      SoundFX.click();
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // Onboarding Selection Handlers
+    let onboardSelectedType = 'Walker';
+    let onboardSelectedPet = 'dino';
+
+    function selectOnboardSneaker(type) {
+      SoundFX.click();
+      onboardSelectedType = type;
+      document.querySelectorAll('.onboard-snk').forEach(btn => {
+        const active = btn.dataset.type === type;
+        btn.className = active
+          ? 'onboard-snk p-2.5 rounded-xl bg-emerald-500/20 border-2 border-emerald-400 text-left transition'
+          : 'onboard-snk p-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-left transition';
+      });
+    }
+
+    function selectOnboardPet(pet) {
+      SoundFX.click();
+      onboardSelectedPet = pet;
+      document.querySelectorAll('.onboard-pet').forEach(btn => {
+        const active = btn.dataset.pet === pet;
+        btn.className = active
+          ? 'onboard-pet p-2 rounded-xl bg-emerald-500/20 border-2 border-emerald-400 text-center transition'
+          : 'onboard-pet p-2 rounded-xl bg-slate-900/80 border border-slate-700 text-center transition';
+      });
+    }
+
+    async function completeOnboarding() {
+      SoundFX.levelUp();
+      const rawName = document.getElementById('onboard-name').value.trim();
+      const playerName = rawName || 'Adventurer';
+      state = createDefaultState(playerName, onboardSelectedType, onboardSelectedPet);
+      state.initialized = true;
+      await StorageEngine.save();
+      closeModal('modal-onboarding');
+      renderAll();
+      showToast(`✨ ようこそ ${playerName}！MKT WORLD へ出発しよう！`, 'emerald');
+    }
+
+    function renderAll() {
+      renderHome();
+      if (currentTab === 'world') renderWorld();
+      if (currentTab === 'inventory') renderInventory();
+      if (currentTab === 'menu') renderMenuPanel();
+    }
+
+    // -------------------- 9. BOOTSTRAP & LIFECYCLE HOOKS --------------------
+    window.addEventListener('DOMContentLoaded', async () => {
+      // Inject Static SVGs
+      document.getElementById('icon-mkt-small').innerHTML = SVG_ART.mktCoin();
+      document.getElementById('icon-mkw-small').innerHTML = SVG_ART.mkwCoin();
+      document.getElementById('chibi-avatar-container').innerHTML = SVG_ART.chibiMascot();
+      document.getElementById('header-avatar').innerHTML = SVG_ART.pet('dino');
+
+      // Load Saved Data from IndexedDB
+      const saved = await StorageEngine.load();
+      if (saved && saved.initialized) {
+        state = { ...createDefaultState(), ...saved };
+        SoundFX.enabled = state.settings?.soundEnabled ?? true;
+        document.getElementById('sound-icon').textContent = SoundFX.enabled ? '🔊' : '🔇';
+        if (state.settings?.reducedMotion) {
+          document.body.classList.add('reduced-motion');
+        }
+        checkDailyRollover();
+        updateEnergyRegeneration();
+        renderAll();
+      } else {
+        openModal('modal-onboarding');
+      }
+
+      document.getElementById('app').classList.add('app-ready');
+      document.getElementById('pwa-loading').remove();
+      // Live Energy Countdown Timer (Every 1 second)
+      setInterval(() => {
+        const msLeft = updateEnergyRegeneration();
+        const maxE = getMaxEnergy();
+        const timerEl = document.getElementById('home-energy-timer');
+        if (timerEl) {
+          if (state.energy.current >= maxE) {
+            timerEl.textContent = 'FULL (MAX)';
+          } else {
+            const totalSec = Math.floor(msLeft / 1000);
+            const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+            const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+            const s = String(totalSec % 60).padStart(2, '0');
+            timerEl.textContent = `${h}:${m}:${s}`;
+          }
+        }
+      }, 1000);
+
+      setInterval(() => { if (state.initialized) StorageEngine.save(); }, 30000);
+      // Save automatically when app is hidden or closed
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden' && state.initialized) {
+          StorageEngine.save();
+        }
+      });
+      window.addEventListener('pagehide', () => {
+        if (state.initialized) StorageEngine.save();
+      });
+    });
+  </script>
+</body>
+</html>
